@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Download | Lenient Print</title>
+    <style>
+        :root { --bg: #ffffff; --text: #333333; --nav-text: #555555; --accent: #2e9c69; --accent-hover: #248054; --border: #eaeaea; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 0; padding: 0; background-color: var(--bg); color: var(--text); }
+        .navbar { display: flex; justify-content: space-between; align-items: center; padding: 15px 40px; border-bottom: 1px solid var(--border); }
+        .logo { font-size: 1.8rem; font-weight: 800; color: #0A0B0D; text-decoration: none; letter-spacing: -1px; }
+        .logo span { color: #00FF88; }
+        .nav-links a { text-decoration: none; color: var(--nav-text); margin-left: 25px; font-size: 0.95rem; font-weight: 500; }
+        .nav-links a:hover, .nav-links a.active { color: var(--accent); }
+        .btn-login { background-color: #4A4A4A; color: white !important; padding: 8px 16px; border-radius: 4px; }
+        .hero { text-align: center; padding: 80px 20px; max-width: 800px; margin: 0 auto; }
+        h1 { font-size: 3rem; font-weight: 400; margin-bottom: 10px; }
+        .description { font-size: 1.1rem; color: #666; margin-bottom: 50px; }
+        .download-btn { display: inline-flex; align-items: center; background-color: var(--accent); color: white; text-decoration: none; padding: 15px 40px; border-radius: 6px; font-size: 1.2rem; font-weight: bold; transition: background 0.2s; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .download-btn:hover { background-color: var(--accent-hover); }
+        .download-btn svg { width: 24px; height: 24px; margin-right: 15px; fill: currentColor; }
+        .btn-subtext { display: block; font-size: 0.8rem; font-weight: normal; margin-top: 3px; }
+        .version-text { font-size: 1.8rem; color: #666; margin-top: 30px; }
+        .script-section { margin-top: 60px; color: #666; text-align: center; }
+        .script-box { text-align: left; background: #f4f4f4; padding: 20px; border-radius: 6px; margin-top: 20px; font-family: monospace; border: 1px solid #ddd; font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <a href="index.html" class="logo">LENIENT <span>PRINT</span></a>
+        <div class="nav-links">
+            <a href="index.html" class="active">Download</a>
+            <a href="demo.html">Demo</a>
+            <a href="buy.html">Buy License</a>
+            <a href="docs.html">Docs</a>
+            <a href="support.html">Support</a>
+            <a href="#" class="btn-login">Login</a>
+        </div>
+    </div>
+    
+    <div class="hero">
+        <h1>Download Lenient Print</h1>
+        <p class="description">Print receipts and kitchen tickets directly from your web browser to any thermal printer.</p>
+        
+        <!-- UPDATED DIRECT DOWNLOAD LINK -->
+        <a href="https://github.com/Mogga-abud/lenient-print-downloads/releases/download/v0.2.4/LenientPrint-Setup.exe" class="download-btn" download>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+            <div>Direct Download<span class="btn-subtext">Windows (64-bit) | 39 MB</span></div>
+        </a>
+        
+        <div class="version-text">Lenient Print v0.2.4</div>
+
+        <div class="script-section">
+            <h3>... or Run Script</h3>
+            <div class="script-box">
+                # Run this in an Administrator PowerShell window:<br><br>
+                Invoke-WebRequest -Uri "https://github.com/Mogga-abud/lenient-print-downloads/releases/download/v0.2.4/LenientPrint-Setup.exe" -OutFile "$env:TEMP\LenientPrint-Setup.exe"<br>
+                Start-Process "$env:TEMP\LenientPrint-Setup.exe" -ArgumentList "/VERYSILENT" -Wait
+            </div>
+        </div>
+    </div>
+</body>
+</html>
