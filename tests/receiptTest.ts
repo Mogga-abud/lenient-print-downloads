@@ -1,0 +1,1 @@
+console.log("receiptTest: not yet implemented (Stage 3).");

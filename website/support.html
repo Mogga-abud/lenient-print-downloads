@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Support | Lenient Print</title>
+    <style>
+        :root { --bg: #ffffff; --text: #333333; --nav-text: #555555; --accent: #2e9c69; --border: #eaeaea; }
+        body { font-family: -apple-system, sans-serif; margin: 0; background: var(--bg); color: var(--text); }
+        .navbar { display: flex; justify-content: space-between; padding: 15px 40px; border-bottom: 1px solid var(--border); }
+        .logo { font-size: 1.8rem; font-weight: 800; color: #0A0B0D; text-decoration: none; }
+        .logo span { color: #00FF88; }
+        .nav-links a { text-decoration: none; color: var(--nav-text); margin-left: 25px; font-weight: 500; }
+        .nav-links a:hover, .nav-links a.active { color: var(--accent); }
+        .btn-login { background-color: #4A4A4A; color: white !important; padding: 8px 16px; border-radius: 4px; }
+        .support-container { max-width: 600px; margin: 60px auto; text-align: center; padding: 0 20px; }
+        h1 { font-size: 2.5rem; color: #0A0B0D; }
+        p { color: #666; margin-bottom: 40px; }
+        .contact-form { text-align: left; background: #f9f9f9; padding: 30px; border-radius: 8px; border: 1px solid var(--border); }
+        label { display: block; margin-bottom: 5px; font-weight: bold; color: #333; }
+        input, textarea { width: 100%; padding: 10px; margin-bottom: 20px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-family: inherit; }
+        button { background: var(--accent); color: white; border: none; padding: 12px 20px; border-radius: 4px; font-size: 1rem; font-weight: bold; cursor: pointer; width: 100%; }
+        button:hover { background: #248054; }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <a href="index.html" class="logo">LENIENT <span>PRINT</span></a>
+        <div class="nav-links">
+            <a href="index.html">Download</a>
+            <a href="demo.html">Demo</a>
+            <a href="buy.html">Buy License</a>
+            <a href="docs.html">Docs</a>
+            <a href="support.html" class="active">Support</a>
+            <a href="#" class="btn-login">Login</a>
+        </div>
+    </div>
+    <div class="support-container">
+        <h1>Need Help?</h1>
+        <p>Our engineering team is based in Kampala and ready to assist you with printer setup, network issues, or POS integration.</p>
+        <div class="contact-form">
+            <label>Your Name</label>
+            <input type="text" placeholder="John Doe">
+            <label>Email Address</label>
+            <input type="email" placeholder="john@restaurant.com">
+            <label>How can we help?</label>
+            <textarea rows="5" placeholder="My Epson printer is not connecting..."></textarea>
+            <button type="button">Send Message to NotionTech</button>
+        </div>
+    </div>
+</body>
+</html>

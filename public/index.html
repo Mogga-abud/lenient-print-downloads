@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lenient Print | Dashboard</title>
+    <style>
+        :root {
+            --bg: #0A0B0D; --panel: #15171A; --accent: #00FF88;
+            --text: #E2E8F0; --text-muted: #94A3B8; --border: #2D3139;
+        }
+        body { background-color: var(--bg); color: var(--text); font-family: -apple-system, sans-serif; margin: 0; padding: 40px; display: flex; flex-direction: column; align-items: center; }
+        .header { text-align: center; margin-bottom: 40px; }
+        .header h1 { font-size: 2.5rem; margin: 0; letter-spacing: 2px; }
+        .header h1 span { color: var(--accent); }
+        .header p { color: var(--text-muted); margin-top: 5px; letter-spacing: 1px; font-size: 0.9rem; }
+        .dashboard { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; width: 100%; max-width: 900px; }
+        .card { background-color: var(--panel); border-radius: 12px; padding: 24px; border: 1px solid var(--border); box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
+        .card h2 { margin-top: 0; font-size: 1.2rem; color: var(--text-muted); border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 20px; }
+        .status-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .status-value { font-weight: bold; display: flex; align-items: center; gap: 8px; }
+        .dot { width: 10px; height: 10px; border-radius: 50%; background-color: #EF4444; }
+        .dot.online { background-color: var(--accent); box-shadow: 0 0 10px var(--accent); }
+        input[type="text"] { background: var(--bg); border: 1px solid var(--border); color: white; padding: 10px; border-radius: 6px; width: 70%; font-size: 1rem; }
+        button { background-color: transparent; color: var(--accent); border: 2px solid var(--accent); padding: 12px 24px; font-size: 1rem; font-weight: bold; border-radius: 8px; cursor: pointer; width: 100%; transition: all 0.2s; margin-top: 20px; }
+        button:hover { background-color: var(--accent); color: var(--bg); box-shadow: 0 0 15px rgba(0, 255, 136, 0.3); }
+        button:disabled { border-color: var(--text-muted); color: var(--text-muted); cursor: not-allowed; }
+        .job-list { list-style: none; padding: 0; margin: 0; max-height: 250px; overflow-y: auto; }
+        .job-item { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+        .job-item:last-child { border-bottom: none; }
+        .job-status.completed { color: var(--accent); }
+        .job-status.failed { color: #EF4444; }
+        .job-status.processing { color: #F59E0B; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>LENIENT <span>PRINT</span></h1>
+        <p>POWERED BY NOTIONTECH</p>
+    </div>
+
+    <div class="dashboard">
+        <div class="card">
+            <h2>Printer Settings</h2>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <span>Printer IP</span>
+                <input type="text" id="ip-input" value="Loading...">
+            </div>
+            <button id="save-btn" onclick="saveSettings()">Save Settings</button>
+            <button id="test-print-btn" onclick="sendTestPrint()">Send Test Print</button>
+        </div>
+
+        <div class="card">
+            <h2>Status &amp; Recent Jobs</h2>
+            <div class="status-row">
+                <span>Service Status</span>
+                <span class="status-value"><span class="dot online" id="status-dot"></span> <span id="status-text">Online</span></span>
+            </div>
+            <ul class="job-list" id="job-list">
+                <li class="job-item" style="color: var(--text-muted); justify-content: center;">Loading...</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        let currentIp = "";
+
+        async function fetchStatus() {
+            try {
+                const response = await fetch("/status");
+                if (!response.ok) throw new Error("Status request failed");
+                const data = await response.json();
+
+                if (document.activeElement !== document.getElementById("ip-input")) {
+                    document.getElementById("ip-input").value = data.printerIp;
+                    currentIp = data.printerIp;
+                }
+
+                document.getElementById("status-dot").classList.add("online");
+                document.getElementById("status-text").innerText = "Online";
+
+                const list = document.getElementById("job-list");
+                if (!data.jobs || data.jobs.length === 0) {
+                    list.innerHTML = '<li class="job-item" style="color: var(--text-muted); justify-content: center;">No recent jobs</li>';
+                } else {
+                    const recentJobs = [...data.jobs].reverse().slice(0, 5);
+                    list.replaceChildren(...recentJobs.map(job => {
+                        const item = document.createElement("li");
+                        item.className = "job-item";
+
+                        const details = document.createElement("div");
+                        const type = document.createElement("div");
+                        type.style.textTransform = "capitalize";
+                        type.style.fontWeight = "bold";
+                        type.textContent = job.type;
+                        const time = document.createElement("div");
+                        time.style.fontSize = "0.75rem";
+                        time.style.color = "var(--text-muted)";
+                        time.textContent = new Date(job.createdAt).toLocaleTimeString();
+                        details.append(type, time);
+
+                        const status = document.createElement("div");
+                        status.className = `job-status ${job.status}`;
+                        status.textContent = String(job.status).toUpperCase();
+                        item.append(details, status);
+                        return item;
+                    }));
+                }
+            } catch (error) {
+                document.getElementById("status-dot").classList.remove("online");
+                document.getElementById("status-text").innerText = "Offline";
+            }
+        }
+
+        async function saveSettings() {
+            const btn = document.getElementById("save-btn");
+            const newIp = document.getElementById("ip-input").value;
+            btn.disabled = true;
+            btn.innerText = "Saving...";
+
+            try {
+                const response = await fetch("/settings", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ printerIp: newIp })
+                });
+                if (!response.ok) throw new Error("Settings request failed");
+                btn.innerText = "Saved!";
+            } catch (error) {
+                btn.innerText = "Error";
+            } finally {
+                setTimeout(() => { btn.innerText = "Save Settings"; btn.disabled = false; }, 2000);
+            }
+        }
+
+        async function sendTestPrint() {
+            const btn = document.getElementById("test-print-btn");
+            btn.disabled = true;
+            btn.innerText = "Sending...";
+            try {
+                const response = await fetch("/print", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ type: "test" })
+                });
+                if (!response.ok) throw new Error("Print request failed");
+                setTimeout(fetchStatus, 1000);
+            } finally {
+                setTimeout(() => { btn.disabled = false; btn.innerText = "Send Test Print"; }, 2000);
+            }
+        }
+
+        setInterval(fetchStatus, 2000);
+        fetchStatus();
+    </script>
+</body>
+</html>
+)

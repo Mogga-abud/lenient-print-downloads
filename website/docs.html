@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Download Lenient Print | NotionTech Uganda</title>
+<meta name="description" content="Download Lenient Print v0.2.4 for Windows 64-bit. Connect thermal printers and print receipts and kitchen order tickets from Lenient POS.">
+<style>
+:root{
+  --ink:#0A0B0D;
+  --body:#3B4048;
+  --muted:#6B7078;
+  --line:#E5E7EA;
+  --surface:#F7F8F9;
+  --white:#FFFFFF;
+  --green:#00FF88;
+  --green-hover:#00EB7D;
+  --green-deep:#00A35A;
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI Variable","Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px;-webkit-text-size-adjust:100%}
+body{margin:0;font-family:var(--font);color:var(--body);background:var(--white);line-height:1.6;-webkit-font-smoothing:antialiased}
+h1,h2,h3{color:var(--ink);line-height:1.12;margin:0;letter-spacing:-.025em}
+p{margin:0}
+ul,ol{margin:0;padding:0;list-style:none}
+a{color:inherit}
+svg{display:block;flex-shrink:0}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:6px}
+
+.skip{position:absolute;left:-9999px;top:10px;background:var(--ink);color:var(--white);padding:8px 14px;border-radius:8px;z-index:100}
+.skip:focus{left:12px}
+.container{width:min(1120px,calc(100% - 48px));margin-inline:auto}
+
+/* ---------- Buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:50px;padding:0 22px;border-radius:10px;font:inherit;font-weight:600;font-size:.98rem;text-decoration:none;border:1px solid transparent;transition:background .2s ease,border-color .2s ease,color .2s ease}
+.btn-primary{background:var(--green);color:var(--ink)}
+.btn-primary:hover{background:var(--green-hover)}
+.btn-outline{background:var(--white);color:var(--ink);border-color:var(--line)}
+.btn-outline:hover{border-color:var(--ink)}
+.btn-lg{min-height:56px;padding:0 28px;font-size:1.02rem}
+.btn-text{display:flex;flex-direction:column;align-items:flex-start;line-height:1.2;text-align:left}
+.btn-text small{font-size:.78rem;font-weight:500;opacity:.7;margin-top:3px}
+
+/* ---------- Header ---------- */
+.site-header{position:sticky;top:0;z-index:50;background:var(--white);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:66px;gap:20px}
+.logo{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-weight:800;font-size:.98rem;letter-spacing:.08em}
+.logo-mark{width:28px;height:28px;border-radius:8px;background:var(--ink);display:grid;place-items:center}
+.logo-mark i{width:9px;height:9px;border-radius:50%;background:var(--green)}
+.logo em{font-style:normal;font-weight:500;color:var(--muted)}
+.nav-links{display:flex;align-items:center;gap:2px}
+.nav-links a:not(.btn-login){text-decoration:none;color:var(--body);font-size:.92rem;font-weight:500;padding:8px 12px;border-radius:8px;transition:color .2s ease,background .2s ease}
+.nav-links a:not(.btn-login):hover{color:var(--ink);background:var(--surface)}
+.nav-links a[aria-current="page"]{color:var(--ink);font-weight:600}
+.btn-login{margin-left:10px;min-height:38px;padding:0 18px;border-radius:8px;background:var(--ink);color:var(--white)!important;text-decoration:none;font-size:.92rem;font-weight:600;display:inline-flex;align-items:center;transition:background .2s ease}
+.btn-login:hover{background:#2A2E35}
+.menu-toggle{display:none;width:42px;height:42px;border:1px solid var(--line);border-radius:10px;background:var(--white);cursor:pointer;place-items:center;color:var(--ink)}
+.menu-toggle svg{width:20px;height:20px}
+.menu-toggle .icon-close{display:none}
+.menu-toggle[aria-expanded="true"] .icon-open{display:none}
+.menu-toggle[aria-expanded="true"] .icon-close{display:block}
+
+/* ---------- Hero ---------- */
+.hero{padding:88px 0 96px}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:72px;align-items:center}
+.eyebrow{font-size:.78rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:18px}
+.hero h1{font-size:clamp(2.4rem,4.5vw,3.6rem);font-weight:700}
+.hero h1 span{color:var(--muted)}
+.lead{margin-top:22px;font-size:1.1rem;color:var(--muted);max-width:33em}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:36px}
+.meta{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:32px;padding-top:24px;border-top:1px solid var(--line);font-size:.9rem;color:var(--muted)}
+
+/* Product preview */
+.preview{margin:0;background:var(--surface);border-radius:16px;padding:32px}
+.window{background:var(--white);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.window-bar{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line)}
+.window-title{display:flex;align-items:center;gap:10px;font-size:.84rem;font-weight:700;color:var(--ink);letter-spacing:.06em}
+.window-title i{width:18px;height:18px;border-radius:5px;background:var(--ink);display:grid;place-items:center}
+.window-title i::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--green)}
+.window-version{font-size:.78rem;color:var(--muted)}
+.window-body{padding:22px 20px}
+.status{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:18px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.status strong{display:block;color:var(--ink);font-size:.92rem;font-weight:600}
+.status span{font-size:.8rem;color:var(--muted)}
+.pill{font-size:.78rem;font-weight:600;color:var(--green-deep);white-space:nowrap}
+.pill::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:6px;vertical-align:1px}
+.label{display:block;font-size:.74rem;font-weight:600;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em}
+.select{display:flex;justify-content:space-between;align-items:center;padding:11px 14px;border:1px solid var(--line);border-radius:8px;font-size:.92rem;color:var(--ink);margin-bottom:14px}
+.select svg{width:16px;height:16px;color:var(--muted)}
+.mock-btn{display:block;width:100%;padding:12px;border:0;border-radius:8px;background:var(--ink);color:var(--white);font:inherit;font-weight:600;font-size:.92rem}
+.service{display:flex;justify-content:space-between;align-items:center;margin-top:18px;font-size:.86rem;color:var(--muted)}
+.service b{color:var(--ink);font-weight:600}
+.preview figcaption{margin-top:14px;text-align:center;font-size:.8rem;color:var(--muted)}
+
+/* ---------- Sections ---------- */
+.section{padding:96px 0;border-top:1px solid var(--line)}
+.section-head{max-width:600px;margin-bottom:48px}
+.section-head h2{font-size:clamp(1.8rem,3vw,2.4rem);font-weight:700}
+.section-head p{margin-top:12px;color:var(--muted);font-size:1.02rem}
+
+/* Steps */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line)}
+.step{padding:32px 32px 8px 0}
+.step+.step{padding-left:32px;border-left:1px solid var(--line)}
+.step-num{display:block;font-size:.85rem;font-weight:600;color:var(--green-deep);margin-bottom:18px;font-variant-numeric:tabular-nums}
+.step h3{font-size:1.15rem;font-weight:650;margin-bottom:8px}
+.step p{color:var(--muted);font-size:.96rem}
+
+/* Download */
+.download{display:flex;align-items:center;justify-content:space-between;gap:40px;flex-wrap:wrap;background:var(--ink);color:var(--white);border-radius:16px;padding:48px}
+.download h2{color:var(--white);font-size:clamp(1.7rem,2.6vw,2.2rem);font-weight:700}
+.download p{color:#A4AAB3;margin-top:10px;max-width:520px}
+.specs{display:grid;grid-template-columns:repeat(4,auto);justify-content:start;gap:36px;margin-top:30px;padding-top:24px;border-top:1px solid #2A2E35}
+.specs dt{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:#7D8490}
+.specs dd{margin:4px 0 0;font-weight:600;color:var(--white)}
+
+/* Advanced install */
+.advanced{margin-top:16px;border:1px solid var(--line);border-radius:12px}
+.advanced summary{display:flex;align-items:center;justify-content:space-between;padding:18px 24px;cursor:pointer;font-weight:600;color:var(--ink);list-style:none}
+.advanced summary::-webkit-details-marker{display:none}
+.advanced summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(45deg);transition:transform .25s ease;margin-right:4px}
+.advanced[open] summary::after{transform:rotate(-135deg)}
+.advanced-body{padding:0 24px 24px;font-size:.95rem;color:var(--muted)}
+pre{margin:16px 0 0;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px 20px;overflow-x:auto;font-family:ui-monospace,Consolas,"Cascadia Mono",monospace;font-size:.86rem;line-height:1.7;color:var(--ink);white-space:pre-wrap;word-break:break-all}
+.note{font-size:.84rem;margin-top:14px}
+
+/* Social */
+.social{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
+.social h2{font-size:clamp(1.7rem,2.6vw,2.3rem);font-weight:700}
+.social-intro p{margin-top:14px;color:var(--muted)}
+.website{margin-top:22px;font-size:.95rem}
+.website a{color:var(--ink);font-weight:600;text-decoration:none;border-bottom:1px solid var(--line)}
+.website a:hover{border-bottom-color:var(--ink)}
+/* REPLACE the href="#" values below with official account URLs when they are ready */
+.social-list{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.social-list a{display:flex;align-items:center;gap:14px;padding:18px 20px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink);font-weight:550;font-size:.95rem;transition:background .2s ease}
+.social-list a:hover{background:var(--surface)}
+.social-list svg{width:20px;height:20px;color:var(--ink)}
+
+/* Footer */
+.site-footer{background:var(--ink);color:#9AA0A9;padding:72px 0 0}
+.footer-grid{display:grid;grid-template-columns:1.6fr repeat(3,1fr);gap:40px}
+.footer-brand .logo{color:var(--white)}
+.footer-brand .logo-mark{background:var(--white)}
+.footer-brand .logo-mark i{background:var(--green)}
+.footer-brand p{margin-top:16px;font-size:.95rem;max-width:280px}
+.footer-brand small{display:block;margin-top:10px;font-size:.85rem;color:#6F7681}
+.footer-col h4{margin:0 0 16px;color:var(--white);font-size:.78rem;text-transform:uppercase;letter-spacing:.09em;font-weight:600}
+.footer-col a{display:flex;align-items:center;gap:10px;text-decoration:none;color:#9AA0A9;font-size:.95rem;padding:5px 0;transition:color .2s ease}
+.footer-col a:hover{color:var(--white)}
+.footer-col svg{width:16px;height:16px}
+.footer-bottom{margin-top:60px;border-top:1px solid #22262C;padding:24px 0 30px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.86rem;color:#6F7681}
+
+/* ---------- Responsive ---------- */
+@media (max-width:980px){
+  .hero-grid{grid-template-columns:1fr;gap:56px}
+  .preview{max-width:560px}
+  .steps{grid-template-columns:1fr}
+  .step,.step+.step{padding:28px 0;border-left:0}
+  .step+.step{border-top:1px solid var(--line)}
+  .social{grid-template-columns:1fr;gap:40px}
+  .footer-grid{grid-template-columns:1fr 1fr}
+  .footer-brand{grid-column:1/-1}
+}
+@media (max-width:900px){
+  .menu-toggle{display:grid}
+  .nav-links{position:absolute;top:66px;left:0;right:0;flex-direction:column;align-items:stretch;gap:2px;padding:12px 24px 20px;background:var(--white);border-bottom:1px solid var(--line);display:none}
+  .nav-links.is-open{display:flex}
+  .nav-links a:not(.btn-login){padding:12px 14px;font-size:1rem}
+  .btn-login{margin:8px 0 0;justify-content:center;min-height:46px;font-size:1rem}
+  .specs{grid-template-columns:repeat(2,auto);row-gap:22px}
+}
+@media (max-width:640px){
+  .container{width:calc(100% - 36px)}
+  .hero{padding:56px 0 64px}
+  .section{padding:72px 0}
+  .download{padding:30px 24px;gap:28px}
+  .download .btn,.cta .btn{width:100%}
+  .preview{padding:20px}
+  .social-list{grid-template-columns:1fr}
+  .footer-grid{grid-template-columns:1fr}
+  .advanced summary{padding:16px 20px}
+  .advanced-body{padding:0 20px 20px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{transition:none!important}
+}
+
+/* ---------- Documentation additions ---------- */
+.docs{display:grid;grid-template-columns:230px minmax(0,1fr);gap:64px;padding:64px 0 96px;align-items:start}
+.docs-nav{position:sticky;top:96px;display:grid;gap:4px}
+.docs-nav h4{margin:22px 0 8px;font-size:.74rem;font-weight:600;text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}
+.docs-nav h4:first-child{margin-top:0}
+.docs-nav a{display:block;text-decoration:none;color:var(--body);font-size:.95rem;padding:7px 10px;margin-left:-10px;border-radius:8px;transition:color .2s ease,background .2s ease}
+.docs-nav a:hover{color:var(--ink);background:var(--surface)}
+.docs-content{min-width:0;max-width:760px}
+.docs-content h1{font-size:clamp(2.2rem,4vw,3rem);font-weight:700}
+.docs-intro{margin-top:18px;font-size:1.08rem;color:var(--muted)}
+.docs-content h2{font-size:1.5rem;font-weight:650;margin-top:64px;padding-top:32px;border-top:1px solid var(--line)}
+.docs-content p{margin-top:16px}
+.docs-content .endpoint{margin-top:18px;display:flex;flex-wrap:wrap;align-items:center;gap:12px;font-size:.95rem;color:var(--muted)}
+.method{display:inline-block;font-size:.76rem;font-weight:700;letter-spacing:.04em;color:var(--ink);background:var(--green);padding:4px 8px;border-radius:6px}
+code{font-family:ui-monospace,Consolas,"Cascadia Mono",monospace;font-size:.88em;background:var(--surface);border:1px solid var(--line);padding:2px 6px;border-radius:6px;color:var(--ink);word-break:break-all}
+pre{margin:22px 0 0;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px 22px;overflow-x:auto;font-family:ui-monospace,Consolas,"Cascadia Mono",monospace;font-size:.88rem;line-height:1.7;color:var(--ink)}
+pre code{background:none;border:0;padding:0}
+@media (max-width:900px){
+  .docs{grid-template-columns:1fr;gap:36px;padding:48px 0 72px}
+  .docs-nav{position:static;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}
+  .docs-nav h4{grid-column:1/-1}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="container nav">
+    <a href="index.html" class="logo" aria-label="Lenient Print home">
+      <span class="logo-mark" aria-hidden="true"><i></i></span>
+      <span>LENIENT <em>PRINT</em></span>
+    </a>
+
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Open menu">
+      <svg class="icon-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+
+    <nav class="nav-links" id="site-menu" aria-label="Main navigation">
+      <a href="index.html">Download</a>
+      <a href="index.html#features">Features</a>
+      <a href="demo.html">Demo</a>
+      <a href="docs.html" aria-current="page">Documentation</a>
+      <a href="buy.html">Buy License</a>
+      <a href="support.html">Support</a>
+      <a href="#" class="btn-login">Login</a><!-- REPLACE: login URL when available -->
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="container docs">
+    <nav class="docs-nav" aria-label="Documentation">
+      <h4>Getting Started</h4>
+      <a href="index.html#advanced-installation">Installation</a>
+      <a href="demo.html">Configuration</a>
+
+      <h4>API Reference</h4>
+      <a href="#send-print-job">POST /print</a>
+      <a href="#check-printer-status">GET /status</a>
+    </nav>
+
+    <article class="docs-content">
+      <p class="eyebrow">Documentation</p>
+      <h1>API Reference</h1>
+      <p class="docs-intro">Lenient Print runs a local HTTP server on port <code>9000</code>. You can send print jobs directly from your web-based POS.</p>
+
+      <h2 id="send-print-job">Send a Print Job</h2>
+      <div class="endpoint"><span class="method">POST</span><code>http://127.0.0.1:9000/print</code></div>
+      <pre><code>{
+  "type": "receipt",
+  "orderNumber": "ORD-1042",
+  "items": [
+    { "name": "Beef Burger", "quantity": 2 }
+  ]
+}</code></pre>
+
+      <h2 id="check-printer-status">Check Printer Status</h2>
+      <div class="endpoint"><span class="method">GET</span><code>http://127.0.0.1:9000/status</code></div>
+      <p>Returns the current queue of print jobs and printer IP.</p>
+    </article>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="index.html" class="logo">
+          <span class="logo-mark" aria-hidden="true"><i></i></span>
+          <span>LENIENT <em>PRINT</em></span>
+        </a>
+        <p>Smart printing for smarter businesses.</p>
+        <small>Powered by NotionTech Uganda.</small>
+      </div>
+
+      <nav class="footer-col" aria-label="Product">
+        <h4>Product</h4>
+        <a href="index.html">Download</a>
+        <a href="index.html#features">Features</a>
+        <a href="demo.html">Demo</a>
+        <a href="buy.html">Buy License</a>
+      </nav>
+
+      <nav class="footer-col" aria-label="Resources">
+        <h4>Resources</h4>
+        <a href="docs.html">Documentation</a>
+        <a href="docs.html">Installation Guide</a>
+        <a href="support.html">Support</a>
+        <a href="support.html">FAQs</a>
+      </nav>
+
+      <nav class="footer-col" aria-label="Social">
+        <h4>Social</h4>
+        <a href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></svg>Facebook</a>
+        <a href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg>Instagram</a>
+        <a href="#"><svg viewBox="0 0 448 512" aria-hidden="true"><path fill="currentColor" d="M100.28 448H7.4V148.9h92.88zM53.79 108.1C24.09 108.1 0 83.5 0 53.8a53.79 53.79 0 0 1 107.58 0c0 29.7-24.1 54.3-53.79 54.3zM447.9 448h-92.68V302.4c0-34.7-.7-79.2-48.29-79.2-48.29 0-55.69 37.7-55.69 76.7V448h-92.78V148.9h89.08v40.8h1.3c12.4-23.5 42.69-48.3 87.88-48.3 94 0 111.28 61.9 111.28 142.3V448z"/></svg>LinkedIn</a>
+        <a href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg>TikTok</a>
+        <a href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>YouTube</a>
+      </nav>
+    </div>
+
+    <div class="footer-bottom">
+      <span>&copy; 2026 NotionTech Uganda. All rights reserved.</span>
+      <span>Lenient Print is developed by NotionTech Uganda.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var toggle = document.querySelector('.menu-toggle');
+    var menu = document.getElementById('site-menu');
+
+    function setMenu(open) {
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      menu.classList.toggle('is-open', open);
+    }
+
+    toggle.addEventListener('click', function () {
+      setMenu(toggle.getAttribute('aria-expanded') !== 'true');
+    });
+
+    menu.querySelectorAll('a').forEach(function (link) {
+      link.addEventListener('click', function () { setMenu(false); });
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { setMenu(false); toggle.focus(); }
+    });
+
+    window.matchMedia('(min-width: 901px)').addEventListener('change', function (e) {
+      if (e.matches) setMenu(false);
+    });
+  })();
+</script>
+</body>
+</html>

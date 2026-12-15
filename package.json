@@ -1,0 +1,31 @@
+{
+    "name": "lenient-print",
+    "version": "0.1.0",
+    "description": "Lenient Print - universal thermal printing platform by NotionTech Uganda",
+    "main": "index.js",
+    "directories": {
+        "test": "tests"
+    },
+    "scripts": {
+        "build": "tsc -p tsconfig.json",
+        "start": "node dist/main.js",
+        "dev": "tsx src/main.ts",
+        "diagnose": "tsx tests/diagnose.ts",
+        "test:conn": "tsx tests/connectionTest.ts",
+        "test:print": "tsx tests/printerTest.ts",
+        "test:kot": "tsx tests/kotTest.ts",
+        "test:receipt": "tsx tests/receiptTest.ts"
+    },
+    "keywords": [],
+    "author": "",
+    "license": "ISC",
+    "type": "commonjs",
+    "dependencies": {
+        "dotenv": "^18.0.10"
+    },
+    "devDependencies": {
+        "@types/node": "^26.6.12",
+        "tsx": "^4.23.15",
+        "typescript": "^7.0.2"
+    }
+}

@@ -1,0 +1,19 @@
+<service>
+  <id>LenientPrint</id>
+  <name>Lenient Print Background Service</name>
+  <description>Universal thermal printing platform by NotionTech Uganda</description>
+
+  <executable>C:\Program Files\nodejs\node.exe</executable>
+  <arguments>dist\main.js</arguments>
+
+  <workingdirectory>E:\dev\lenient-print-service</workingdirectory>
+
+  <logmode>rotate</logmode>
+  <logpath>E:\dev\lenient-print-service\logs</logpath>
+
+  <onfailure action="restart" delay="10 sec"/>
+  <onfailure action="restart" delay="20 sec"/>
+  <resetfailure>1 hour</resetfailure>
+
+  <startmode>Automatic</startmode>
+</service>

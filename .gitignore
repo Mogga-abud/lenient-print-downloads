@@ -1,0 +1,15 @@
+﻿node_modules/
+dist/
+.env
+*.log
+.DS_Store
+Thumbs.db
+data/
+installer/vendor/
+installer/output/
+website/LenientPrint-Setup*.exe
+website/*.zip
+src/**/*.js
+src/**/*.js.map
+tests/**/*.js
+tests/**/*.js.map
