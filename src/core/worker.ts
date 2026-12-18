@@ -1,15 +1,31 @@
+// src/core/worker.ts
+
 import { PrintQueue } from "../queue/printQueue.js";
-import { getDefaultPrinter } from "../printing/printerConfig.js";
 import { transmit } from "../printing/networkPrinter.js";
 import { buildTestReceipt, buildPosReceipt } from "../printing/receiptPrinter.js";
 import { buildKot, KotData } from "../printing/kotPrinter.js";
 import { logger } from "../monitoring/logger.js";
+import { resolvePrinter, PrinterEntry } from "../printing/printerRegistry.js";
+import { getSettings } from "../config/settings.js";
 
 const POLL_INTERVAL_MS = 1000;
 
 function computeBackoffMs(attempts: number): number {
   const seconds = Math.min(2 ** attempts, 60);
   return seconds * 1000;
+}
+
+function toPrinterConfig(entry: PrinterEntry) {
+  const settings = getSettings();
+  return {
+    ip: entry.ip,
+    port: entry.port,
+    timeoutMs: settings.printerTimeoutMs,
+    name: entry.name,
+    paperWidthMm: entry.paperWidth === "58mm" ? 58 : 80,
+    charsPerLine: entry.paperWidth === "58mm" ? 32 : 48,
+    station: entry.stations[0] || "both",
+  };
 }
 
 export async function startWorker() {
@@ -23,22 +39,40 @@ export async function startWorker() {
     PrintQueue.updateStatus(job.id, "processing");
 
     try {
+      // Resolve printer for this job
+      const printerEntry = resolvePrinter({
+        printerId: job.printerId,
+        station: job.station,
+      });
+
+      if (!printerEntry) {
+        throw new Error(
+          "No printer available for station: " + (job.station || "default")
+        );
+      }
+
+      logger.info(
+        "worker",
+        `Routing job ${job.id} → ${printerEntry.name} (${printerEntry.ip}:${printerEntry.port})`
+      );
+
+      const printer = toPrinterConfig(printerEntry);
+
       let buffer: Buffer;
-      const printer = getDefaultPrinter();
 
       if (job.type === "test") {
-        buffer = buildTestReceipt(printer, { connectionSuccess: true });
+        buffer = buildTestReceipt(printer as any, { connectionSuccess: true });
       } else if (job.type === "kot") {
-        buffer = buildKot(printer, job.payload as KotData);
+        buffer = buildKot(printer as any, job.payload as KotData);
       } else if (job.type === "receipt") {
-        buffer = buildPosReceipt(printer, job.payload as any);
+        buffer = buildPosReceipt(printer as any, job.payload as any);
       } else if (job.type === "bill") {
-        buffer = buildPosReceipt(printer, job.payload as any);
+        buffer = buildPosReceipt(printer as any, job.payload as any);
       } else {
         throw new Error("Unknown job type: " + job.type);
       }
 
-      const result = await transmit(printer, buffer);
+      const result = await transmit(printer as any, buffer);
       if (!result.connected || result.bytesWritten !== buffer.length) {
         throw new Error("Transmission failed: " + (result.error || "unknown"));
       }

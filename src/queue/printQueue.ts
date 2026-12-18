@@ -1,3 +1,5 @@
+// src/queue/printQueue.ts
+
 import * as fs from "node:fs";
 import * as path from "node:path";
 import * as crypto from "node:crypto";
@@ -20,6 +22,8 @@ function loadQueue(): QueueData {
 
 function saveQueue(data: QueueData): void {
   try {
+    const dir = path.dirname(QUEUE_FILE);
+    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(QUEUE_FILE, JSON.stringify(data, null, 2), "utf-8");
   } catch (e) {
     logger.error("queue", "Failed to save queue file", e);
@@ -28,7 +32,10 @@ function saveQueue(data: QueueData): void {
 
 export class PrintQueue {
   static enqueue(
-    job: Omit<PrintJob, "id" | "status" | "attempts" | "createdAt" | "updatedAt" | "nextAttemptAt">
+    job: Omit<
+      PrintJob,
+      "id" | "status" | "attempts" | "createdAt" | "updatedAt" | "nextAttemptAt"
+    >
   ): PrintJob {
     const data = loadQueue();
     const newJob: PrintJob = {
@@ -80,11 +87,7 @@ export class PrintQueue {
 
     if (status === "failed") {
       if (error) job.error = error;
-      if (nextAttemptAt) {
-        job.nextAttemptAt = nextAttemptAt;
-      } else {
-        job.nextAttemptAt = undefined;
-      }
+      job.nextAttemptAt = nextAttemptAt || undefined;
     }
 
     if (status === "completed") {

@@ -1,5 +1,7 @@
+// src/queue/types.ts
+
 export type PrintJobStatus = "pending" | "processing" | "completed" | "failed";
-export type PrintJobType = "receipt" | "kot" | "test";
+export type PrintJobType = "receipt" | "kot" | "test" | "bill";
 
 export const DEFAULT_MAX_ATTEMPTS = 10;
 
@@ -16,6 +18,10 @@ export interface PrintJob {
   updatedAt: string;
   nextAttemptAt?: string;
   error?: string;
+
+  // v0.3.0: multi-printer routing
+  station?: string;      // "kitchen" | "bar" | "reception" | "cashier" | "both"
+  printerId?: string;    // explicit printer id (overrides station)
 }
 
 export interface QueueData {
