@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: lenient-print-cloud-staging
+    runtime: node
+    plan: free
+    region: ohio
+    rootDir: cloud
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false          # Neon staging branch, DIRECT endpoint (no -pooler)
+      - key: DEVICE_JWT_SECRET
+        sync: false          # fresh ≥32 chars, staging-only
+      - key: DEVICE_JWT_TTL_DAYS
+        value: "7"
+      - key: PAIRING_TOKEN_TTL_MINUTES
+        value: "10"
+      - key: LOG_LEVEL
+        value: info
+      - key: REAP_INTERVAL_MS
+        value: "60000"
+      - key: REAP_STUCK_MINUTES
+        value: "10"
+      - key: REAP_RELEASE_QUOTA
+        value: "true"

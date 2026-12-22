@@ -3,8 +3,8 @@
   <name>Lenient Print Background Service</name>
   <description>Universal thermal printing platform by NotionTech Uganda</description>
 
-  <executable>C:\Program Files\nodejs\node.exe</executable>
-  <arguments>dist\main.js</arguments>
+  <executable>"C:\Program Files\nodejs\node.exe"</executable>
+  <arguments>"E:\dev\lenient-print-service\dist\main.js"</arguments>
 
   <workingdirectory>E:\dev\lenient-print-service</workingdirectory>
 

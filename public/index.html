@@ -1,512 +1,1623 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Lenient Print | Dashboard</title>
-  <style>
-    :root {
-      --bg: #ffffff;
-      --surface: #f7f8f9;
-      --panel: #ffffff;
-      --accent: #2e9c69;
-      --accent-hover: #248054;
-      --text: #0a0b0d;
-      --text-muted: #6b7078;
-      --border: #e5e7ea;
-      --danger: #dc2626;
-      --warning: #d97706;
-    }
-    * { box-sizing: border-box; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      margin: 0;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-    }
-    .container { max-width: 1000px; margin: 0 auto; padding: 40px 24px; }
-    .header { text-align: center; margin-bottom: 32px; }
-    .header h1 { font-size: 2rem; margin: 0; letter-spacing: 0.5px; }
-    .header h1 span { color: var(--accent); }
-    .header p { color: var(--text-muted); margin-top: 4px; font-size: 0.9rem; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lenient Print | Intelligent Printing Management</title>
+<link rel="icon" href="assets/lenient-print-icon.png">
 
-    .tabs {
-      display: flex;
-      gap: 4px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 24px;
-    }
-    .tab {
-      padding: 10px 20px;
-      background: none;
-      border: none;
-      border-bottom: 2px solid transparent;
-      cursor: pointer;
-      font-size: 0.95rem;
-      font-weight: 500;
-      color: var(--text-muted);
-    }
-    .tab.active {
-      color: var(--accent);
-      border-bottom-color: var(--accent);
-    }
-    .tab:hover { color: var(--text); }
+<style>
+:root{
+  --primary:#2E9C69; --primary-hover:#248054; --primary-soft:#E8F5EE;
+  --white:#FFFFFF; --text:#0A0B0D; --text-2:#6B7078; --bg:#F5F7F6;
+  --line:#E4E8E6; --line-2:#EEF1EF; --input-line:#D5DBD8;
+  --amber:#B45309; --amber-bg:#FEF3C7; --amber-dot:#D97706;
+  --red:#B91C1C; --red-bg:#FEF2F2; --red-dot:#DC2626;
+  --gray-bg:#F1F3F2;
+  --radius:10px; --radius-sm:6px;
+  --shadow:0 1px 2px rgba(10,11,13,.04),0 1px 3px rgba(10,11,13,.06);
+  --shadow-lg:0 12px 32px rgba(10,11,13,.18);
+  --focus:0 0 0 3px rgba(46,156,105,.25);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+a{color:var(--primary-hover)}
+button:focus-visible,a:focus-visible,tr[tabindex]:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.muted{color:var(--text-2)}
+.mono{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;font-size:12.5px}
+.num{font-variant-numeric:tabular-nums}
 
-    .card {
-      background: var(--panel);
-      border-radius: 8px;
-      padding: 20px;
-      margin-bottom: 16px;
-      border: 1px solid var(--border);
-    }
-    .card h2 {
-      margin: 0 0 16px 0;
-      font-size: 1.05rem;
-      color: var(--text);
-    }
+/* Icons */
+svg.i{width:16px;height:16px;flex:none;display:block}
+[data-icon]{display:inline-flex;align-items:center;justify-content:center;flex:none}
 
-    .status-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 8px 0;
-    }
-    .status-label { color: var(--text-muted); font-size: 0.9rem; }
-    .status-value { font-weight: 500; }
-    .dot {
-      display: inline-block;
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--danger);
-      margin-right: 6px;
-    }
-    .dot.online { background: var(--accent); }
+/* Top bar */
+.app{display:flex;flex-direction:column;min-height:100vh}
+.topbar{height:60px;background:var(--white);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 20px;position:sticky;top:0;z-index:20}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand img{height:32px;width:auto;display:block;flex:none}
+.brand img[hidden]{display:none}
 
-    .printer-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 14px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      margin-bottom: 10px;
-    }
-    .printer-info { flex: 1; }
-    .printer-name { font-weight: 600; margin-bottom: 4px; }
-    .printer-meta { color: var(--text-muted); font-size: 0.85rem; }
-    .printer-stations { display: inline-flex; gap: 4px; margin-top: 4px; }
-    .station-badge {
-      background: var(--surface);
-      padding: 2px 8px;
-      border-radius: 4px;
-      font-size: 0.72rem;
-      color: var(--text-muted);
-      text-transform: uppercase;
-    }
-    .printer-actions { display: flex; gap: 8px; }
+/* Horizontal brand lockup */
+.brand-lockup{display:flex;align-items:center;gap:10px;min-width:0}
+.brand-line{display:flex;align-items:baseline;gap:10px;min-width:0;white-space:nowrap}
+.brand-name{font-weight:700;font-size:15px;letter-spacing:-.01em;color:var(--text);white-space:nowrap}
+.brand-sep{width:1px;height:16px;background:var(--line);flex:none}
+.brand-sub{font-size:12px;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-    button {
-      padding: 8px 16px;
-      border-radius: 6px;
-      border: none;
-      font-weight: 500;
-      cursor: pointer;
-      font-size: 0.88rem;
-      transition: all 0.15s;
-    }
-    .btn-primary { background: var(--accent); color: white; }
-    .btn-primary:hover { background: var(--accent-hover); }
-    .btn-secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
-    .btn-secondary:hover { background: #eef0f2; }
-    .btn-danger { background: transparent; color: var(--danger); border: 1px solid var(--danger); }
-    .btn-danger:hover { background: #fef2f2; }
-    .btn-sm { padding: 5px 12px; font-size: 0.82rem; }
+.topbar-spacer{flex:1}
+.version{font-size:12px;color:var(--text-2)}
+.conn{display:inline-flex;align-items:center;gap:8px;padding:5px 10px;border:1px solid var(--line);border-radius:999px;font-size:12.5px;color:var(--text-2);white-space:nowrap}
+.icon-btn{width:34px;height:34px;display:inline-grid;place-items:center;border:1px solid transparent;background:none;border-radius:var(--radius-sm);color:var(--text-2);cursor:pointer;padding:0}
+.icon-btn:hover{background:var(--bg);color:var(--text)}
 
-    input[type="text"], input[type="number"], select {
-      padding: 8px 12px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      font-size: 0.9rem;
-      font-family: inherit;
-      width: 100%;
-    }
-    input:focus, select:focus {
-      outline: none;
-      border-color: var(--accent);
-    }
-    label {
-      display: block;
-      font-size: 0.85rem;
-      font-weight: 500;
-      margin-bottom: 4px;
-      color: var(--text);
-    }
-    .form-row { margin-bottom: 14px; }
-    .form-row-inline { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+/* Status dots and pills */
+.dot{width:8px;height:8px;border-radius:50%;background:#9CA3AF;flex:none;display:inline-block}
+.dot.ok{background:var(--primary)} .dot.warn{background:var(--amber-dot)} .dot.err{background:var(--red-dot)}
+.dot.pulse{animation:pulse 2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(46,156,105,.35)}70%{box-shadow:0 0 0 6px rgba(46,156,105,0)}100%{box-shadow:0 0 0 0 rgba(46,156,105,0)}}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:550;background:var(--gray-bg);color:var(--text-2);white-space:nowrap}
+.pill .dot{width:6px;height:6px}
+.pill.ok{background:var(--primary-soft);color:var(--primary-hover)}
+.pill.warn{background:var(--amber-bg);color:var(--amber)}
+.pill.err{background:var(--red-bg);color:var(--red)}
+.tag{font-size:11px;padding:1px 7px;border-radius:4px;background:var(--gray-bg);color:var(--text-2);text-transform:uppercase;letter-spacing:.03em;font-weight:600;margin-left:6px;vertical-align:middle}
+.tag-default{background:var(--primary-soft);color:var(--primary-hover)}
+.chip{display:inline-block;font-size:12px;padding:2px 8px;border-radius:5px;background:var(--gray-bg);color:var(--text-2);margin:2px 4px 2px 0}
+.spinner{width:13px;height:13px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite;display:inline-block;flex:none}
+@keyframes spin{to{transform:rotate(360deg)}}
 
-    .stations-picker {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .station-checkbox {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 12px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      cursor: pointer;
-      font-size: 0.85rem;
-    }
-    .station-checkbox.checked {
-      background: #e6f7ee;
-      border-color: var(--accent);
-      color: var(--accent);
-    }
+/* Layout */
+.layout{display:flex;flex:1;min-height:0}
+.sidebar{width:232px;flex:none;background:var(--white);border-right:1px solid var(--line);padding:16px 12px;position:sticky;top:60px;height:calc(100vh - 60px);overflow-y:auto}
+.nav-item{display:flex;align-items:center;gap:10px;width:100%;padding:9px 12px;border-radius:var(--radius-sm);background:none;border:none;color:var(--text-2);font-weight:500;cursor:pointer;text-align:left;margin-bottom:2px;position:relative}
+.nav-item:hover{background:var(--bg);color:var(--text)}
+.nav-item.active{background:var(--primary-soft);color:var(--primary-hover)}
+.nav-item.active::before{content:"";position:absolute;left:-12px;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:var(--primary)}
+.nav-item [data-icon] svg{width:18px;height:18px}
+.nav-count{margin-left:auto;background:var(--gray-bg);color:var(--text-2);font-size:11.5px;padding:1px 7px;border-radius:999px}
+.nav-count.live{background:var(--amber-bg);color:var(--amber)}
+.main{flex:1;min-width:0;padding:24px 28px 48px}
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:20px;flex-wrap:wrap}
+.page-title{font-size:20px;font-weight:650;letter-spacing:-.015em;margin:0}
+.page-desc{color:var(--text-2);margin:2px 0 0;font-size:13.5px}
 
-    .modal {
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.5);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 100;
-    }
-    .modal.visible { display: flex; }
-    .modal-content {
-      background: white;
-      border-radius: 12px;
-      padding: 24px;
-      max-width: 500px;
-      width: 90%;
-      max-height: 90vh;
-      overflow-y: auto;
-    }
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 20px;
-    }
-    .modal-header h3 { margin: 0; }
-    .modal-actions {
-      display: flex;
-      gap: 8px;
-      justify-content: flex-end;
-      margin-top: 20px;
-    }
+/* Cards */
+.card{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:16px;min-width:0}
+.card-pad{padding:18px 20px}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line-2);flex-wrap:wrap}
+.card-title{font-size:14.5px;font-weight:600;margin:0}
+.card-sub{font-size:12.5px;color:var(--text-2);margin:2px 0 0}
+.grid-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:18px}
+.grid-cards .card{margin-bottom:0}
+.stat{padding:16px 18px}
+.stat-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.stat-label{font-size:12.5px;color:var(--text-2);font-weight:500}
+.stat-ico{width:28px;height:28px;border-radius:8px;background:var(--gray-bg);color:var(--text-2);display:grid;place-items:center}
+.stat-ico svg{width:15px;height:15px}
+.stat-value{font-size:26px;font-weight:650;letter-spacing:-.02em;margin-top:8px;font-variant-numeric:tabular-nums;line-height:1.2}
+.stat-value.ok{color:var(--primary-hover)} .stat-value.err{color:var(--red)} .stat-value.warn{color:var(--amber)}
+.stat-sub{font-size:12px;color:var(--text-2);margin-top:4px}
 
-    .job-list { max-height: 400px; overflow-y: auto; }
-    .job-item {
-      display: flex;
-      justify-content: space-between;
-      padding: 10px 0;
-      border-bottom: 1px solid var(--border);
-      font-size: 0.9rem;
-    }
-    .job-item:last-child { border-bottom: none; }
-    .job-type { font-weight: 600; }
-    .job-meta { color: var(--text-muted); font-size: 0.82rem; }
-    .job-status { padding: 2px 8px; border-radius: 4px; font-size: 0.78rem; font-weight: 600; }
-    .job-status.completed { background: #e6f7ee; color: var(--accent); }
-    .job-status.failed { background: #fef2f2; color: var(--danger); }
-    .job-status.processing { background: #fef3c7; color: var(--warning); }
-    .job-status.pending { background: #f3f4f6; color: var(--text-muted); }
+/* Health rows */
+.health-row{display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line-2);flex-wrap:wrap}
+.health-row:last-child{border-bottom:none}
+.health-label{width:190px;flex:none;font-weight:550}
+.health-state{width:170px;flex:none}
+.health-detail{flex:1;min-width:200px;color:var(--text-2);font-size:13px;overflow-wrap:anywhere}
 
-    .empty { text-align: center; padding: 40px 20px; color: var(--text-muted); }
-    .hidden { display: none; }
-    .mt-4 { margin-top: 16px; }
-    .text-right { text-align: right; }
-  </style>
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:34px;padding:0 14px;border-radius:var(--radius-sm);border:1px solid transparent;font-weight:550;font-size:13.5px;cursor:pointer;background:var(--white);color:var(--text);transition:background .15s,border-color .15s,color .15s;white-space:nowrap}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn svg.i{width:16px;height:16px}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:hover:not(:disabled){background:var(--primary-hover)}
+.btn-ghost{border-color:#D5DBD8}
+.btn-ghost:hover:not(:disabled){background:var(--bg)}
+.btn-danger{color:var(--red);border-color:#F3C4C4}
+.btn-danger:hover:not(:disabled){background:var(--red-bg)}
+.btn-solid-danger{background:var(--red-dot);color:#fff}
+.btn-solid-danger:hover:not(:disabled){background:var(--red)}
+.btn-sm{height:30px;padding:0 10px;font-size:12.5px}
+.btn-icon{width:34px;padding:0}
+.btn-sm.btn-icon{width:30px}
+.page-actions{display:flex;gap:8px;flex-wrap:wrap}
+.row-between{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+/* Tables */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:11.5px;font-weight:600;color:var(--text-2);text-transform:uppercase;letter-spacing:.04em;padding:10px 16px;border-bottom:1px solid var(--line);background:#FAFBFA;white-space:nowrap}
+td{padding:12px 16px;border-bottom:1px solid var(--line-2);vertical-align:middle;font-size:13.5px}
+tr:last-child td{border-bottom:none}
+tbody tr.clickable{cursor:pointer}
+tbody tr.clickable:hover td{background:#FAFBFA}
+
+/* Printer list */
+.printer-row{display:flex;gap:16px;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line-2);flex-wrap:wrap}
+.printer-row:last-child{border-bottom:none}
+.printer-row.is-disabled .printer-main{opacity:.65}
+.printer-main{flex:1;min-width:220px}
+.printer-name{font-weight:600;font-size:14.5px;overflow-wrap:anywhere}
+.printer-meta{display:flex;gap:10px 14px;flex-wrap:wrap;align-items:center;color:var(--text-2);font-size:12.5px;margin-top:5px}
+.printer-actions{display:flex;gap:6px;flex-wrap:wrap}
+.printer-actions .btn svg.i{width:15px;height:15px}
+
+/* Discovered printers list */
+.discovered-row{display:flex;gap:16px;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line-2);flex-wrap:wrap}
+.discovered-row:last-child{border-bottom:none}
+.discovered-main{flex:1;min-width:200px}
+.discovered-name{font-weight:600;font-size:14px}
+.discovered-meta{color:var(--text-2);font-size:12.5px;margin-top:3px}
+.discovered-actions{display:flex;gap:6px;flex-wrap:wrap}
+
+/* Toolbar */
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.search{position:relative;flex:1;min-width:220px}
+.search [data-icon]{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--text-2);pointer-events:none}
+.search [data-icon] svg{width:16px;height:16px}
+.search .input{padding-left:34px}
+select.input{width:auto;min-width:170px}
+
+/* Settings */
+.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.settings-grid .card{margin-bottom:0}
+.settings-grid .span-2{grid-column:1/-1}
+.kv{display:grid;grid-template-columns:max-content 1fr;gap:12px 24px;margin:0;padding:18px 20px}
+.kv dt{color:var(--text-2);font-size:13px}
+.kv dd{margin:0;font-size:13.5px;min-width:0;overflow-wrap:anywhere}
+
+/* States */
+.empty{text-align:center;padding:44px 20px;color:var(--text-2)}
+.empty-ico{width:44px;height:44px;margin:0 auto 12px;border-radius:12px;background:var(--gray-bg);display:grid;place-items:center;color:var(--text-2)}
+.empty-title{color:var(--text);font-weight:600;margin-bottom:4px}
+.empty-action{margin-top:14px}
+.loading{display:flex;align-items:center;justify-content:center;gap:10px;padding:28px 20px;color:var(--text-2)}
+.banner{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:var(--radius-sm);background:var(--red-bg);color:var(--red);border:1px solid #FAD2D2;margin-bottom:16px;font-size:13.5px}
+.banner.warn{background:var(--amber-bg);color:var(--amber);border-color:#FDE68A}
+.banner [data-icon] svg{width:16px;height:16px}
+
+/* Overlays and dialogs */
+.overlay{position:fixed;inset:0;background:rgba(10,11,13,.45);display:none;align-items:center;justify-content:center;padding:20px;z-index:100}
+.overlay.open{display:flex}
+.dialog{background:var(--white);border-radius:12px;box-shadow:var(--shadow-lg);width:100%;max-width:520px;max-height:calc(100vh - 40px);display:flex;flex-direction:column;animation:rise .18s ease-out}
+.dialog.narrow{max-width:420px}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.dialog-head{display:flex;align-items:flex-start;justify-content:space-between;padding:18px 20px 0;gap:12px}
+.dialog-title{font-size:16px;font-weight:650;margin:0}
+.dialog-body{padding:16px 20px;overflow-y:auto}
+.dialog-foot{display:flex;justify-content:flex-end;gap:8px;padding:14px 20px;border-top:1px solid var(--line-2)}
+.confirm-row{display:flex;gap:14px;align-items:flex-start}
+.confirm-ico{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:none}
+.confirm-ico.err{background:var(--red-bg);color:var(--red)}
+.confirm-ico.ok{background:var(--primary-soft);color:var(--primary-hover)}
+
+/* Forms */
+.field{margin-bottom:14px}
+.label{display:block;font-size:12.5px;font-weight:600;margin-bottom:6px}
+.hint{font-size:12px;color:var(--text-2);margin-top:5px}
+.field-error{color:var(--red);font-size:12px;margin-top:5px;display:none}
+.field.invalid .field-error{display:block}
+.input{width:100%;height:36px;padding:0 11px;border:1px solid var(--input-line);border-radius:var(--radius-sm);background:var(--white);font-size:13.5px}
+.input:focus{outline:none;border-color:var(--primary);box-shadow:var(--focus)}
+.input[aria-invalid="true"]{border-color:var(--red-dot)}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.station-opts{display:flex;flex-wrap:wrap;gap:8px}
+.station-opt{position:relative;display:inline-block}
+.station-opt input{position:absolute;opacity:0;pointer-events:none}
+.station-opt span{display:inline-flex;align-items:center;padding:6px 12px;border:1px solid var(--input-line);border-radius:var(--radius-sm);cursor:pointer;font-size:13px;user-select:none}
+.station-opt input:checked + span{border-color:var(--primary);background:var(--primary-soft);color:var(--primary-hover);font-weight:550}
+.station-opt input:focus-visible + span{box-shadow:var(--focus)}
+.check{display:flex;align-items:center;gap:8px;font-size:13.5px;cursor:pointer}
+.check input{width:16px;height:16px;accent-color:var(--primary)}
+
+/* Toasts */
+.toasts{position:fixed;top:72px;right:20px;display:flex;flex-direction:column;gap:8px;z-index:200;width:min(360px,calc(100vw - 40px))}
+.toast{background:var(--white);border:1px solid var(--line);border-left:3px solid var(--primary);border-radius:var(--radius-sm);box-shadow:var(--shadow-lg);padding:12px 14px;font-size:13.5px;display:flex;gap:10px;align-items:flex-start;animation:rise .2s ease-out}
+.toast.err{border-left-color:var(--red-dot)}
+.toast.warn{border-left-color:var(--amber-dot)}
+.toast-msg{flex:1;min-width:0;overflow-wrap:anywhere}
+.toast .icon-btn{width:24px;height:24px}
+
+/* Responsive */
+@media (max-width:900px){
+  .layout{flex-direction:column}
+  .sidebar{position:sticky;top:60px;height:auto;width:100%;padding:8px;border-right:none;border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;z-index:15}
+  .nav-item{width:auto;white-space:nowrap;margin:0;padding:8px 10px}
+  .nav-item.active::before{display:none}
+  .main{padding:18px 16px 40px}
+  .settings-grid{grid-template-columns:1fr}
+  .settings-grid .span-2{grid-column:auto}
+}
+@media (max-width:640px){
+  .brand-sub,.brand-sep,.version,.conn-text{display:none}
+  .brand-line{gap:0}
+  .topbar{padding:0 12px;gap:10px}
+  .grid-2{grid-template-columns:1fr}
+  .health-label,.health-state{width:auto;flex:1 1 100%}
+  .health-detail{flex-basis:100%}
+  .printer-actions{width:100%}
+  .toasts{right:12px;left:12px;width:auto}
+  .kv{grid-template-columns:1fr;gap:4px 0}
+  .kv dd{margin-bottom:10px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
 </head>
 <body>
-  <div class="container">
-    <div class="header">
-      <h1>LENIENT <span>PRINT</span></h1>
-      <p>NotionTech Uganda</p>
-    </div>
-
-    <div class="tabs">
-      <button class="tab active" onclick="showTab('status')">Status</button>
-      <button class="tab" onclick="showTab('printers')">Printers</button>
-      <button class="tab" onclick="showTab('jobs')">Jobs</button>
-    </div>
-
-    <!-- STATUS TAB -->
-    <div id="tab-status">
-      <div class="card">
-        <h2>System Status</h2>
-        <div class="status-row">
-          <span class="status-label">Service</span>
-          <span class="status-value"><span class="dot online" id="status-dot"></span><span id="status-text">Online</span></span>
-        </div>
-        <div class="status-row">
-          <span class="status-label">Active Printers</span>
-          <span class="status-value" id="status-printers">—</span>
-        </div>
-        <div class="status-row">
-          <span class="status-label">Queue Size</span>
-          <span class="status-value" id="status-queue">—</span>
-        </div>
-        <div class="mt-4">
-          <button class="btn-primary" onclick="sendTestPrint()">Send Test Print (Default)</button>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <img id="brand-logo" src="assets/lenient-print-icon.png" alt="Lenient Print" height="32" onerror="this.hidden=true">
+      <div class="brand-lockup">
+        <div class="brand-line">
+        
+          <span class="brand-sep" aria-hidden="true"></span>
+          <span class="brand-sub">Printing Management</span>
         </div>
       </div>
     </div>
-
-    <!-- PRINTERS TAB -->
-    <div id="tab-printers" class="hidden">
-      <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
-          <h2 style="margin:0">Printers</h2>
-          <button class="btn-primary" onclick="openPrinterModal()">+ Add Printer</button>
-        </div>
-        <div id="printer-list"></div>
-      </div>
+    <div class="topbar-spacer"></div>
+    <span class="version" id="app-version" hidden></span>
+    <div class="conn" id="conn" title="Connection to the Lenient Print service">
+      <span class="dot" id="conn-dot"></span><span class="conn-text" id="conn-text">Checking…</span>
     </div>
+    <button class="icon-btn" data-nav="settings" title="Settings" aria-label="Settings"><span data-icon="settings"></span></button>
+  </header>
 
-    <!-- JOBS TAB -->
-    <div id="tab-jobs" class="hidden">
-      <div class="card">
-        <h2>Recent Jobs</h2>
-        <div class="job-list" id="job-list"></div>
-      </div>
-    </div>
-  </div>
+  <div class="layout">
+    <nav class="sidebar" aria-label="Main">
+      <button class="nav-item" data-nav="overview"><span data-icon="overview"></span>Overview</button>
+      <button class="nav-item" data-nav="printers"><span data-icon="printer"></span>Printers<span class="nav-count" id="nav-printers" hidden></span></button>
+      <button class="nav-item" data-nav="queue"><span data-icon="queue"></span>Print Queue<span class="nav-count" id="nav-queue" hidden></span></button>
+      <button class="nav-item" data-nav="history"><span data-icon="history"></span>Print History</button>
+      <button class="nav-item" data-nav="settings"><span data-icon="settings"></span>Settings</button>
+    </nav>
 
-  <!-- PRINTER MODAL -->
-  <div class="modal" id="printer-modal">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h3 id="modal-title">Add Printer</h3>
-        <button class="btn-secondary btn-sm" onclick="closePrinterModal()">×</button>
-      </div>
-      <input type="hidden" id="printer-id" />
-      <div class="form-row">
-        <label for="printer-name">Name</label>
-        <input type="text" id="printer-name" placeholder="e.g. Kitchen Printer" />
-      </div>
-      <div class="form-row-inline">
-        <div class="form-row">
-          <label for="printer-ip">IP Address</label>
-          <input type="text" id="printer-ip" placeholder="192.168.100.200" />
+    <main class="main" id="main">
+      <div id="banner-slot"></div>
+
+      <!-- OVERVIEW -->
+      <section class="view" data-view="overview">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">Overview</h1>
+            <p class="page-desc">Live status of the printing service and recent job activity.</p>
+          </div>
+          <div class="page-actions">
+            <button class="btn btn-primary" id="btn-send-test" data-action="send-test">Send Test Print</button>
+          </div>
         </div>
-        <div class="form-row">
-          <label for="printer-port">Port</label>
-          <input type="number" id="printer-port" value="9100" />
+        <div class="grid-cards" id="stat-cards"></div>
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">System health</h2>
+              <p class="card-sub" id="health-updated">Waiting for service…</p>
+            </div>
+            <button class="btn btn-ghost btn-sm" data-action="refresh"><span data-icon="refresh"></span>Refresh</button>
+          </div>
+          <div id="health-list"></div>
         </div>
-      </div>
-      <div class="form-row">
-        <label for="printer-paper">Paper Width</label>
-        <select id="printer-paper">
-          <option value="58mm">58mm (2 inch)</option>
-          <option value="80mm" selected>80mm (3 inch)</option>
-        </select>
-      </div>
-      <div class="form-row">
-        <label>Stations (this printer handles)</label>
-        <div class="stations-picker" id="stations-picker">
-          <label class="station-checkbox"><input type="checkbox" value="kitchen" /> Kitchen</label>
-          <label class="station-checkbox"><input type="checkbox" value="bar" /> Bar</label>
-          <label class="station-checkbox"><input type="checkbox" value="reception" /> Reception</label>
-          <label class="station-checkbox"><input type="checkbox" value="cashier" /> Cashier</label>
-          <label class="station-checkbox"><input type="checkbox" value="both" /> Both / All</label>
+      </section>
+
+      <!-- PRINTERS -->
+      <section class="view" data-view="printers" hidden>
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">Printers</h1>
+            <p class="page-desc">The printers that receive tickets from Lenient POS.</p>
+          </div>
+          <div class="page-actions">
+            <button class="btn btn-ghost" data-action="scan-lan"><span data-icon="scan"></span>Scan LAN</button>
+            <button class="btn btn-primary" data-action="add-printer"><span data-icon="plus"></span>Add printer</button>
+          </div>
         </div>
-      </div>
-      <div class="form-row">
-        <label><input type="checkbox" id="printer-default" /> Default printer (fallback)</label>
-      </div>
-      <div class="modal-actions">
-        <button class="btn-secondary" onclick="closePrinterModal()">Cancel</button>
-        <button class="btn-primary" onclick="savePrinter()">Save</button>
-      </div>
-    </div>
-  </div>
 
-  <script>
-    let currentTab = "status";
-    let printersCache = [];
+        <!-- Discovered panel (shown after Scan LAN) -->
+        <div class="card" id="discovered-card" hidden>
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Discovered printers</h2>
+              <p class="card-sub" id="discovered-sub">Found on your local network</p>
+            </div>
+            <button class="btn btn-ghost btn-sm" data-action="close-discovered">Dismiss</button>
+          </div>
+          <div id="discovered-list"></div>
+        </div>
 
-    function showTab(name) {
-      currentTab = name;
-      document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.textContent.toLowerCase() === name));
-      ["status", "printers", "jobs"].forEach(t => {
-        document.getElementById("tab-" + t).classList.toggle("hidden", t !== name);
-      });
-      if (name === "printers") loadPrinters();
-      if (name === "jobs") loadStatus();
-      if (name === "status") loadStatus();
-    }
+        <div class="card"><div id="printer-list"></div></div>
+      </section>
 
-    async function loadStatus() {
-      try {
-        const res = await fetch("/status");
-        const data = await res.json();
-        document.getElementById("status-dot").classList.add("online");
-        document.getElementById("status-text").innerText = "Online";
-        document.getElementById("status-printers").innerText = (data.printers || []).filter(p => p.enabled).length;
-        document.getElementById("status-queue").innerText = (data.jobs || []).length;
+      <!-- QUEUE -->
+      <section class="view" data-view="queue" hidden>
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">Print queue</h1>
+            <p class="page-desc" id="queue-summary">Jobs waiting to print or currently printing.</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Job ID</th><th>Document</th><th>Printer</th><th>Station</th><th>Submitted</th><th>Status</th></tr></thead>
+              <tbody id="queue-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
 
-        // Jobs list
-        const list = document.getElementById("job-list");
-        const jobs = (data.jobs || []).slice(-20).reverse();
-        if (jobs.length === 0) {
-          list.innerHTML = '<div class="empty">No jobs yet</div>';
-        } else {
-          list.innerHTML = jobs.map(j => `
-            <div class="job-item">
+      <!-- HISTORY -->
+      <section class="view" data-view="history" hidden>
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">Print history</h1>
+            <p class="page-desc">Jobs recorded by the Lenient Print service. Select a job to see its details.</p>
+          </div>
+        </div>
+        <div class="toolbar">
+          <div class="search">
+            <span data-icon="search"></span>
+            <input class="input" id="h-search" type="search" placeholder="Search by job ID, document or station" aria-label="Search jobs">
+          </div>
+          <select class="input" id="h-status" aria-label="Filter by status">
+            <option value="">All statuses</option>
+            <option value="pending">Pending</option>
+            <option value="processing">Processing</option>
+            <option value="completed">Completed</option>
+            <option value="failed">Failed</option>
+          </select>
+          <select class="input" id="h-type" aria-label="Filter by document type">
+            <option value="">All document types</option>
+          </select>
+          <select class="input" id="h-range" aria-label="Filter by date">
+            <option value="">Any date</option>
+            <option value="today">Today</option>
+            <option value="7d">Last 7 days</option>
+            <option value="30d">Last 30 days</option>
+          </select>
+        </div>
+        <div class="card">
+          <div class="card-head"><span class="muted" id="history-count">Loading…</span></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Job ID</th><th>Document</th><th>Printer</th><th>Station</th><th>Submitted</th><th>Status</th></tr></thead>
+              <tbody id="history-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section class="view" data-view="settings" hidden>
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">Settings</h1>
+            <p class="page-desc">Shows only the settings the current service supports.</p>
+          </div>
+        </div>
+        <div class="settings-grid">
+          <div class="card">
+            <div class="card-head"><h2 class="card-title">Service connection</h2></div>
+            <dl class="kv">
+              <dt>Status</dt><dd id="set-status">—</dd>
+              <dt>Service address</dt><dd class="mono" id="set-endpoint">—</dd>
+              <dt>Last checked</dt><dd id="set-checked">—</dd>
+              <dt>Service version</dt><dd id="set-version">—</dd>
+            </dl>
+          </div>
+          <div class="card">
+            <div class="card-head">
               <div>
-                <div class="job-type">${j.type} ${j.station ? '· ' + j.station : ''}</div>
-                <div class="job-meta">${j.id.slice(-8)} · ${new Date(j.createdAt).toLocaleTimeString()}</div>
-              </div>
-              <div class="job-status ${j.status}">${j.status.toUpperCase()}</div>
-            </div>
-          `).join('');
-        }
-      } catch (e) {
-        document.getElementById("status-dot").classList.remove("online");
-        document.getElementById("status-text").innerText = "Offline";
-      }
-    }
-
-    async function loadPrinters() {
-      try {
-        const res = await fetch("/printers");
-        const data = await res.json();
-        printersCache = data.printers || [];
-        const list = document.getElementById("printer-list");
-        if (printersCache.length === 0) {
-          list.innerHTML = '<div class="empty">No printers configured. Add your first printer.</div>';
-          return;
-        }
-        list.innerHTML = printersCache.map(p => `
-          <div class="printer-item">
-            <div class="printer-info">
-              <div class="printer-name">${p.name} ${p.isDefault ? '<span style="color:var(--accent); font-size:0.75rem;">[DEFAULT]</span>' : ''}</div>
-              <div class="printer-meta">${p.ip}:${p.port} · ${p.paperWidth} · ${p.enabled ? 'enabled' : 'disabled'}</div>
-              <div class="printer-stations">
-                ${(p.stations || []).map(s => `<span class="station-badge">${s}</span>`).join('')}
+                <h2 class="card-title">Default printer</h2>
+                <p class="card-sub">Used for test prints and as the fallback printer.</p>
               </div>
             </div>
-            <div class="printer-actions">
-              <button class="btn-secondary btn-sm" onclick="testPrinter('${p.id}')">Test</button>
-              <button class="btn-secondary btn-sm" onclick="editPrinter('${p.id}')">Edit</button>
-              <button class="btn-danger btn-sm" onclick="deletePrinter('${p.id}')">Delete</button>
+            <div class="card-pad row-between">
+              <span id="set-default">—</span>
+              <button class="btn btn-ghost btn-sm" data-nav="printers">Manage printers</button>
             </div>
           </div>
-        `).join('');
-      } catch (e) {
-        document.getElementById("printer-list").innerHTML = '<div class="empty">Failed to load printers</div>';
-      }
+          <div class="card span-2">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Printing preferences</h2>
+                <p class="card-sub">Paper width and station routing are set per printer. Change them under Printers, then Edit.</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Printer</th><th>Paper width</th><th>Stations</th><th>Status</th></tr></thead>
+                <tbody id="set-paper"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card span-2">
+            <div class="card-head"><h2 class="card-title">Application</h2></div>
+            <dl class="kv">
+              <dt>Product</dt><dd>Lenient Print</dd>
+              <dt>Publisher</dt><dd>NotionTech Uganda</dd>
+              <dt>Website</dt><dd><a href="https://www.lenientpos.com" target="_blank" rel="noopener noreferrer">lenientpos.com</a></dd>
+            </dl>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<!-- PRINTER DIALOG -->
+<div class="overlay" id="printer-modal" aria-hidden="true">
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="printer-modal-title">
+    <div class="dialog-head">
+      <h2 class="dialog-title" id="printer-modal-title">Add printer</h2>
+      <button class="icon-btn" data-action="close-printer" aria-label="Close"><span data-icon="close"></span></button>
+    </div>
+    <form id="printer-form" novalidate>
+      <div class="dialog-body">
+        <input type="hidden" id="printer-id">
+        <div class="field" data-field="name">
+          <label class="label" for="p-name">Printer name</label>
+          <input class="input" id="p-name" maxlength="60" placeholder="e.g. Kitchen Printer" autocomplete="off" data-autofocus>
+          <div class="hint">Staff see this name when they choose a printer.</div>
+          <div class="field-error" id="err-name"></div>
+        </div>
+        <div class="grid-2">
+          <div class="field" data-field="ip">
+            <label class="label" for="p-ip">IP address</label>
+            <input class="input mono" id="p-ip" placeholder="192.168.100.200" inputmode="decimal" autocomplete="off">
+            <div class="hint">Check the printer's network settings or its test page.</div>
+            <div class="field-error" id="err-ip"></div>
+          </div>
+          <div class="field" data-field="port">
+            <label class="label" for="p-port">Port</label>
+            <input class="input mono" id="p-port" type="number" min="1" max="65535" value="9100" inputmode="numeric">
+            <div class="hint">Most receipt printers use 9100.</div>
+            <div class="field-error" id="err-port"></div>
+          </div>
+        </div>
+        <div class="field">
+          <label class="label" for="p-paper">Paper width</label>
+          <select class="input" id="p-paper" style="width:100%">
+            <option value="58mm">58 mm (2 inch)</option>
+            <option value="80mm" selected>80 mm (3 inch)</option>
+          </select>
+        </div>
+        <div class="field" data-field="stations">
+          <div class="label" id="stations-label">Stations this printer handles</div>
+          <div class="station-opts" role="group" aria-labelledby="stations-label">
+            <label class="station-opt"><input type="checkbox" name="stations" value="kitchen"><span>Kitchen</span></label>
+            <label class="station-opt"><input type="checkbox" name="stations" value="bar"><span>Bar</span></label>
+            <label class="station-opt"><input type="checkbox" name="stations" value="reception"><span>Reception</span></label>
+            <label class="station-opt"><input type="checkbox" name="stations" value="cashier"><span>Cashier</span></label>
+            <label class="station-opt"><input type="checkbox" name="stations" value="both"><span>Both / All</span></label>
+          </div>
+          <div class="field-error" id="err-stations"></div>
+        </div>
+        <div class="field">
+          <label class="check"><input type="checkbox" id="p-default"> Use as default printer</label>
+          <div class="hint">Used for test prints and as the fallback printer.</div>
+        </div>
+      </div>
+      <div class="dialog-foot">
+        <button type="button" class="btn btn-ghost" id="printer-cancel" data-action="close-printer">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="printer-save">Add printer</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- CONFIRM DIALOG -->
+<div class="overlay" id="confirm-modal" aria-hidden="true">
+  <div class="dialog narrow" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+    <div class="dialog-body">
+      <div class="confirm-row">
+        <div class="confirm-ico" id="confirm-ico"></div>
+        <div>
+          <h2 class="dialog-title" id="confirm-title"></h2>
+          <p class="muted" id="confirm-message" style="margin:6px 0 0"></p>
+        </div>
+      </div>
+    </div>
+    <div class="dialog-foot">
+      <button class="btn btn-ghost" id="confirm-cancel">Cancel</button>
+      <button class="btn btn-primary" id="confirm-ok">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- JOB DETAILS DIALOG -->
+<div class="overlay" id="job-modal" aria-hidden="true">
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="job-title">
+    <div class="dialog-head">
+      <div>
+        <h2 class="dialog-title" id="job-title">Job details</h2>
+        <p class="card-sub" id="job-note"></p>
+      </div>
+      <button class="icon-btn" data-action="close-job" aria-label="Close"><span data-icon="close"></span></button>
+    </div>
+    <div class="dialog-body">
+      <dl class="kv" id="job-dl" style="padding:0"></dl>
+    </div>
+    <div class="dialog-foot">
+      <button class="btn btn-ghost" data-action="close-job">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ---------- Constants ---------- */
+  const API = { status: '/status', printers: '/printers', print: '/print', discover: '/printers/discover' };
+  const POLL_MS = 3000;
+  const TIMEOUT_MS = 8000;
+  const DISCOVER_TIMEOUT_MS = 30000;
+  const DAY = 86400000;
+  const RANGE_MS = { '7d': 7 * DAY, '30d': 30 * DAY };
+  const VIEWS = ['overview', 'printers', 'queue', 'history', 'settings'];
+  const TITLES = { overview: 'Overview', printers: 'Printers', queue: 'Print Queue', history: 'Print History', settings: 'Settings' };
+  const STATIONS = { kitchen: 'Kitchen', bar: 'Bar', reception: 'Reception', cashier: 'Cashier', both: 'Both / All' };
+  const TYPES = { test: 'Test print' };
+  const STATUS_META = {
+    pending:    { label: 'Pending',    tone: '' },
+    processing: { label: 'Processing', tone: 'warn' },
+    completed:  { label: 'Completed',  tone: 'ok' },
+    failed:     { label: 'Failed',     tone: 'err' },
+  };
+  const STATUS_NOTE = {
+    pending: 'Waiting to be sent to the printer.',
+    processing: 'Being sent to the printer.',
+    completed: 'Reported as completed by the service.',
+    failed: 'The service reported that this job failed.',
+  };
+  const IPV4 = /^(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}$/;
+
+  /* ---------- State ---------- */
+  const state = {
+    view: null,
+    online: null,
+    lastChecked: null,
+    offlineReason: '',
+    version: '',
+    status: null,
+    statusInFlight: false,
+    printers: [],
+    printersLoaded: false,
+    printersError: '',
+    printersInFlight: false,
+    tests: {},
+    busy: new Set(),
+    history: { q: '', status: '', type: '', range: '' },
+    discovered: null,   // null = not scanned, [] = scanned none, [..] = found
+    discovering: false,
+  };
+
+  /* ---------- Helpers ---------- */
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+  const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const setHTML = (el, html) => {
+    if (el._html === html) return;
+    el._html = html;
+    el.innerHTML = html;
+  };
+  const setBusy = (key, on) => { on ? state.busy.add(key) : state.busy.delete(key); };
+  const findPrinter = (id) => state.printers.find((p) => p.id === id);
+  const stationLabel = (s) => (s ? (STATIONS[s] || String(s)) : '');
+  const typeLabel = (t) => (TYPES[t] || (t ? String(t).replace(/[_-]+/g, ' ') : 'Unknown'));
+  const paperLabel = (p) => (p === '58mm' ? '58 mm paper' : p === '80mm' ? '80 mm paper' : (p ? String(p) : '—'));
+  const shortId = (id) => (id.length > 8 ? id.slice(-8) : id);
+  const timeOf = (d) => (d ? d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '—');
+  const fmtDate = (d) => (d ? d.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '—');
+  const ts = (j) => (j.createdAt ? j.createdAt.getTime() : 0);
+
+  const icon = (name) => `<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ''}</svg>`;
+  const pill = (tone, label) => `<span class="pill ${tone}"><span class="dot ${tone}"></span>${esc(label)}</span>`;
+  const emptyHTML = (ico, title, desc, action = '') =>
+    `<div class="empty"><div class="empty-ico">${icon(ico)}</div><div class="empty-title">${esc(title)}</div><div>${esc(desc)}</div>${action ? `<div class="empty-action">${action}</div>` : ''}</div>`;
+  const emptyRow = (cols, ico, title, desc) => `<tr><td colspan="${cols}">${emptyHTML(ico, title, desc)}</td></tr>`;
+  const loadingHTML = (text) => `<div class="loading"><span class="spinner"></span>${esc(text)}</div>`;
+  const loadingRow = (cols) => `<tr><td colspan="${cols}">${loadingHTML('Loading…')}</td></tr>`;
+
+  const ICONS = {
+    overview: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+    printer: '<path d="M6 9V3h12v6"/><rect x="6" y="14" width="12" height="7" rx="1"/><path d="M6 17H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>',
+    queue: '<path d="M9 6h12M9 12h12M9 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>',
+    history: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    settings: '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
+    search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+    trash: '<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>',
+    star: '<polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.8 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"/>',
+    power: '<path d="M18.4 6.6a9 9 0 1 1-12.8 0"/><path d="M12 2v10"/>',
+    check: '<path d="M20 6 9 17l-5-5"/>',
+    test: '<path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/>',
+    close: '<path d="M18 6 6 18M6 6l12 12"/>',
+    alert: '<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/>',
+    refresh: '<path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/>',
+    heart: '<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/>',
+    scan: '<path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M3 12h18"/>',
+  };
+
+  function hydrateIcons() {
+    $$('[data-icon]').forEach((el) => { el.innerHTML = icon(el.dataset.icon); });
+  }
+
+  /* ---------- API ---------- */
+  class ApiError extends Error {
+    constructor(message, status = 0) { super(message); this.status = status; }
+  }
+
+  async function api(url, options = {}) {
+    const ctrl = new AbortController();
+    const timeout = options.timeoutMs || TIMEOUT_MS;
+    const timer = setTimeout(() => ctrl.abort(), timeout);
+    const headers = { Accept: 'application/json' };
+    if (options.body !== undefined) headers['Content-Type'] = 'application/json';
+    let res;
+    try {
+      res = await fetch(url, { ...options, headers, signal: ctrl.signal });
+    } catch (err) {
+      throw new ApiError(err.name === 'AbortError'
+        ? 'The service took too long to respond.'
+        : 'Cannot reach the Lenient Print service.');
+    } finally {
+      clearTimeout(timer);
     }
-
-    function openPrinterModal(printer) {
-      document.getElementById("modal-title").innerText = printer ? "Edit Printer" : "Add Printer";
-      document.getElementById("printer-id").value = printer ? printer.id : "";
-      document.getElementById("printer-name").value = printer ? printer.name : "";
-      document.getElementById("printer-ip").value = printer ? printer.ip : "";
-      document.getElementById("printer-port").value = printer ? printer.port : 9100;
-      document.getElementById("printer-paper").value = printer ? printer.paperWidth : "80mm";
-      document.getElementById("printer-default").checked = printer ? printer.isDefault : false;
-
-      // Stations
-      const stations = printer ? (printer.stations || []) : [];
-      document.querySelectorAll("#stations-picker input").forEach(cb => {
-        cb.checked = stations.includes(cb.value);
-        cb.parentElement.classList.toggle("checked", cb.checked);
-        cb.onchange = () => cb.parentElement.classList.toggle("checked", cb.checked);
-      });
-
-      document.getElementById("printer-modal").classList.add("visible");
+    let data = null;
+    try { data = await res.json(); } catch (_) { data = null; }
+    if (!res.ok) {
+      const msg = data && typeof data.error === 'string'
+        ? data.error.slice(0, 200)
+        : `Request failed (HTTP ${res.status}).`;
+      throw new ApiError(msg, res.status);
     }
+    return data ?? {};
+  }
 
-    function closePrinterModal() {
-      document.getElementById("printer-modal").classList.remove("visible");
-    }
+  /* ---------- Toasts ---------- */
+  function toast(message, type = 'ok', ms = 4200) {
+    const el = document.createElement('div');
+    el.className = 'toast' + (type === 'err' ? ' err' : type === 'warn' ? ' warn' : '');
+    el.setAttribute('role', type === 'err' ? 'alert' : 'status');
+    const msg = document.createElement('div');
+    msg.className = 'toast-msg';
+    msg.textContent = message;
+    const close = document.createElement('button');
+    close.className = 'icon-btn';
+    close.setAttribute('aria-label', 'Dismiss');
+    close.innerHTML = icon('close');
+    close.addEventListener('click', () => el.remove());
+    el.append(msg, close);
+    $('#toasts').append(el);
+    setTimeout(() => el.remove(), ms);
+  }
 
-    function editPrinter(id) {
-      const printer = printersCache.find(p => p.id === id);
-      if (printer) openPrinterModal(printer);
-    }
+  /* ---------- Overlays ---------- */
+  function openOverlay(el) {
+    el._opener = document.activeElement;
+    el.classList.add('open');
+    el.setAttribute('aria-hidden', 'false');
+    const target = el.querySelector('[data-autofocus]') || el.querySelector('button, input, select');
+    setTimeout(() => target && target.focus(), 0);
+  }
 
-    async function savePrinter() {
-      const id = document.getElementById("printer-id").value;
-      const stations = Array.from(document.querySelectorAll("#stations-picker input:checked")).map(cb => cb.value);
-      const body = {
-        name: document.getElementById("printer-name").value,
-        ip: document.getElementById("printer-ip").value,
-        port: parseInt(document.getElementById("printer-port").value) || 9100,
-        paperWidth: document.getElementById("printer-paper").value,
-        stations,
-        isDefault: document.getElementById("printer-default").checked,
+  function closeOverlay(el) {
+    if (!el.classList.contains('open')) return;
+    el.classList.remove('open');
+    el.setAttribute('aria-hidden', 'true');
+    if (el._opener && typeof el._opener.focus === 'function') el._opener.focus();
+  }
+
+  function confirmDialog({ title, message, confirmText = 'Confirm', danger = false }) {
+    return new Promise((resolve) => {
+      const ov = $('#confirm-modal');
+      const ok = $('#confirm-ok');
+      const cancel = $('#confirm-cancel');
+      $('#confirm-title').textContent = title;
+      $('#confirm-message').textContent = message;
+      ok.textContent = confirmText;
+      ok.className = 'btn ' + (danger ? 'btn-solid-danger' : 'btn-primary');
+      const ico = $('#confirm-ico');
+      ico.className = 'confirm-ico ' + (danger ? 'err' : 'ok');
+      ico.innerHTML = icon('alert');
+
+      const finish = (result) => {
+        ok.removeEventListener('click', onOk);
+        cancel.removeEventListener('click', onCancel);
+        closeOverlay(ov);
+        resolve(result);
       };
-      const url = id ? `/printers/${id}` : "/printers";
-      const method = id ? "PUT" : "POST";
-      try {
-        const res = await fetch(url, {
-          method,
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(body),
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || "Save failed");
-        closePrinterModal();
-        loadPrinters();
-      } catch (e) {
-        alert("Error: " + e.message);
+      const onOk = () => finish(true);
+      const onCancel = () => finish(false);
+      ok.addEventListener('click', onOk);
+      cancel.addEventListener('click', onCancel);
+      openOverlay(ov);
+    });
+  }
+
+  /* ---------- Status and connection ---------- */
+  function jobsList() {
+    const raw = state.status && Array.isArray(state.status.jobs) ? state.status.jobs : [];
+    return raw.filter((j) => j && typeof j === 'object').map(normJob);
+  }
+
+  function normJob(j) {
+    const created = j.createdAt ? new Date(j.createdAt) : null;
+    const ip = j.printerIp || '';
+    const port = j.printerPort || '';
+    const addr = ip && port ? `${ip}:${port}` : (ip || '');
+    const match = state.printers.find((p) => p.ip === ip && Number(p.port) === Number(port));
+    const printerLabel = match ? match.name : (addr || '—');
+    const station = j.station
+      ? String(j.station)
+      : match && Array.isArray(match.stations) && match.stations.length
+        ? match.stations.join(', ')
+        : '';
+    return {
+      id: String(j.id ?? ''),
+      type: String(j.type ?? ''),
+      station,
+      status: STATUS_META[j.status] ? j.status : 'unknown',
+      printer: printerLabel,
+      printerIp: ip,
+      printerPort: port,
+      createdAt: created && !isNaN(created) ? created : null,
+      error: j.error ? String(j.error).slice(0, 300) : '',
+    };
+  }
+
+  async function loadStatus() {
+    if (state.statusInFlight) return;
+    state.statusInFlight = true;
+    try {
+      const data = await api(API.status);
+      state.status = data;
+      state.online = true;
+      state.offlineReason = '';
+      if (data.version) state.version = String(data.version);
+    } catch (err) {
+      state.online = false;
+      state.offlineReason = err.message;
+    } finally {
+      state.lastChecked = new Date();
+      state.statusInFlight = false;
+    }
+    renderAll();
+  }
+
+  function startPolling() {
+    const tick = async () => {
+      if (!document.hidden) await loadStatus();
+      setTimeout(tick, POLL_MS);
+    };
+    tick();
+  }
+
+  async function loadPrinters() {
+    if (state.printersInFlight) return;
+    state.printersInFlight = true;
+    try {
+      const data = await api(API.printers);
+      state.printers = Array.isArray(data.printers) ? data.printers : [];
+      state.printersLoaded = true;
+      state.printersError = '';
+    } catch (err) {
+      state.printersError = err.message;
+      if (state.printersLoaded) toast(`Could not refresh printers: ${err.message}`, 'warn');
+    } finally {
+      state.printersInFlight = false;
+    }
+    renderPrinters();
+    renderDiscovered();
+    renderAll();
+  }
+
+  /* ---------- Printers: rendering ---------- */
+  function connectionHTML(p) {
+    if (p.enabled === false) return pill('', 'Not in use');
+    const t = state.tests[p.id];
+    if (!t) return pill('', 'Not tested');
+    if (t.state === 'testing') return '<span class="pill"><span class="spinner"></span>Testing…</span>';
+    if (t.state === 'reachable') return pill('ok', `Reachable · ${timeOf(t.at)}`);
+    return `<span class="pill err" title="${esc(t.error || '')}"><span class="dot err"></span>Unreachable</span>`;
+  }
+
+  function printerRowHTML(p) {
+    const id = esc(p.id);
+    const name = p.name || 'Unnamed printer';
+    const enabled = p.enabled !== false;
+    const locked = [...state.busy].some((k) => k.endsWith(':' + p.id));
+    const dis = locked ? 'disabled' : '';
+    const chips = (p.stations || []).map((s) => `<span class="chip">${esc(stationLabel(s))}</span>`).join('')
+      || '<span class="muted">No station assigned</span>';
+    return `
+      <article class="printer-row${enabled ? '' : ' is-disabled'}">
+        <div class="printer-main">
+          <div class="printer-name">${esc(name)}${p.isDefault ? '<span class="tag tag-default">Default</span>' : ''}</div>
+          <div class="printer-meta">
+            <span class="mono">${esc(p.ip)}:${esc(p.port)}</span>
+            <span>${esc(paperLabel(p.paperWidth))}</span>
+            ${pill(enabled ? 'ok' : '', enabled ? 'Enabled' : 'Disabled')}
+            ${connectionHTML(p)}
+          </div>
+          <div class="chips">${chips}</div>
+        </div>
+        <div class="printer-actions">
+          <button class="btn btn-ghost btn-sm" data-action="test-printer" data-id="${id}" ${dis}>${icon('test')}Test</button>
+          ${p.isDefault ? '' : `<button class="btn btn-ghost btn-sm" data-action="set-default" data-id="${id}" ${dis}>${icon('star')}Set default</button>`}
+          <button class="btn btn-ghost btn-sm" data-action="toggle-enabled" data-id="${id}" ${dis}>${icon('power')}${enabled ? 'Disable' : 'Enable'}</button>
+          <button class="btn btn-ghost btn-sm btn-icon" data-action="edit-printer" data-id="${id}" title="Edit printer" aria-label="Edit ${esc(name)}" ${dis}>${icon('edit')}</button>
+          <button class="btn btn-danger btn-sm btn-icon" data-action="delete-printer" data-id="${id}" title="Remove printer" aria-label="Remove ${esc(name)}" ${dis}>${icon('trash')}</button>
+        </div>
+      </article>`;
+  }
+
+  function renderPrinters() {
+    const el = $('#printer-list');
+    if (!state.printersLoaded) {
+      setHTML(el, state.printersError
+        ? emptyHTML('alert', 'Could not load printers', state.printersError,
+            '<button class="btn btn-ghost btn-sm" data-action="reload-printers">Try again</button>')
+        : loadingHTML('Loading printers…'));
+      return;
+    }
+    if (!state.printers.length) {
+      setHTML(el, emptyHTML('printer', 'No printers yet',
+        'Add the printer that prints kitchen, bar, reception or cashier tickets.',
+        `<button class="btn btn-primary btn-sm" data-action="add-printer">${icon('plus')}Add printer</button>`));
+      return;
+    }
+    setHTML(el, state.printers.map(printerRowHTML).join(''));
+  }
+
+  /* ---------- Discovered printers (Scan LAN) ---------- */
+  function existingKeySet() {
+    return new Set(state.printers.map((p) => `${p.ip}:${Number(p.port)}`));
+  }
+
+  function discoveredRowHTML(d) {
+    const ip = d.ip || d.address || d.host || '';
+    const port = Number(d.port) || 9100;
+    const key = `${ip}:${port}`;
+    const already = existingKeySet().has(key);
+    const name = d.name || d.model || d.hostname || 'Unknown device';
+    const hasExisting = state.printers.some((p) => p.ip === ip && Number(p.port) === port);
+    const addDisabled = already || !ip || hasExisting;
+    const addTitle = already ? 'Already added' : (!ip ? 'Missing IP' : 'Add this printer');
+    return `
+      <div class="discovered-row">
+        <div class="discovered-main">
+          <div class="discovered-name">${esc(name)}</div>
+          <div class="discovered-meta">
+            <span class="mono">${esc(ip)}:${esc(port)}</span>
+            ${d.makeAndModel ? ` · ${esc(d.makeAndModel)}` : ''}
+            ${d.responseTimeMs != null ? ` · ${esc(d.responseTimeMs)} ms` : ''}
+          </div>
+        </div>
+        <div class="discovered-actions">
+          <button class="btn btn-ghost btn-sm"
+            data-action="use-discovered"
+            data-ip="${esc(ip)}"
+            data-port="${esc(port)}"
+            data-name="${esc(name)}"
+            ${addDisabled ? 'disabled' : ''}
+            title="${esc(addTitle)}">
+            ${icon('plus')}${already ? 'Added' : 'Add printer'}
+          </button>
+        </div>
+      </div>`;
+  }
+
+  function renderDiscovered() {
+    const card = $('#discovered-card');
+    const list = $('#discovered-list');
+    const sub = $('#discovered-sub');
+    if (state.discovering) {
+      card.hidden = false;
+      sub.textContent = 'Scanning your local network…';
+      setHTML(list, loadingHTML('Searching for printers on the LAN…'));
+      return;
+    }
+    if (state.discovered === null) {
+      card.hidden = true;
+      return;
+    }
+    const found = state.discovered;
+    const newOnes = found.filter((d) => {
+      const ip = d.ip || d.address || d.host || '';
+      const port = Number(d.port) || 9100;
+      return !existingKeySet().has(`${ip}:${port}`);
+    });
+    card.hidden = false;
+    sub.textContent = found.length
+      ? `${found.length} printer${found.length === 1 ? '' : 's'} found · ${newOnes.length} not yet added`
+      : 'No printers found on the local network';
+    if (!found.length) {
+      setHTML(list, emptyHTML('scan', 'Nothing found',
+        'Make sure printers are on and on the same network, then try Scan LAN again.'));
+      return;
+    }
+    setHTML(list, found.map(discoveredRowHTML).join(''));
+  }
+
+  async function scanLan() {
+    if (state.discovering || state.busy.has('scan-lan')) return;
+    if (state.online === false) {
+      toast('Cannot scan while the service is offline.', 'err');
+      return;
+    }
+    setBusy('scan-lan', true);
+    state.discovering = true;
+    renderDiscovered();
+    try {
+      const data = await api(API.discover, { method: 'POST', timeoutMs: DISCOVER_TIMEOUT_MS });
+      const arr = Array.isArray(data.printers) ? data.printers
+                : Array.isArray(data.found) ? data.found
+                : Array.isArray(data) ? data
+                : [];
+      state.discovered = arr;
+      toast(arr.length ? `Found ${arr.length} printer${arr.length === 1 ? '' : 's'} on the LAN.` : 'No printers found on the LAN.', arr.length ? 'ok' : 'warn');
+    } catch (err) {
+      state.discovered = [];
+      toast(`Scan failed: ${err.message}`, 'err', 6000);
+    } finally {
+      state.discovering = false;
+      setBusy('scan-lan', false);
+      renderDiscovered();
+    }
+  }
+
+  function useDiscovered(ip, port, name) {
+    openPrinterDialog(null, { ip, port, name });
+  }
+
+  /* ---------- Printers: actions ---------- */
+  async function testPrinter(id) {
+    const p = findPrinter(id);
+    const key = 'test:' + id;
+    if (!p || state.busy.has(key)) return;
+    setBusy(key, true);
+    state.tests[id] = { state: 'testing' };
+    renderPrinters();
+    try {
+      const data = await api(`${API.printers}/${encodeURIComponent(id)}/test`, { method: 'POST' });
+      if (data.reachable) {
+        state.tests[id] = { state: 'reachable', at: new Date() };
+        toast(`${p.name} is reachable.`);
+      } else {
+        const error = data.error ? String(data.error).slice(0, 200) : 'No response from printer';
+        state.tests[id] = { state: 'unreachable', error, at: new Date() };
+        toast(`${p.name} is not reachable. ${error}`, 'err', 6000);
+      }
+    } catch (err) {
+      state.tests[id] = { state: 'unreachable', error: err.message, at: new Date() };
+      toast(`Test failed: ${err.message}`, 'err', 6000);
+    } finally {
+      setBusy(key, false);
+      renderPrinters();
+      renderAll();
+    }
+  }
+
+  function printerPayload(p) {
+    return {
+      name: p.name,
+      ip: p.ip,
+      port: p.port,
+      paperWidth: p.paperWidth,
+      stations: p.stations || [],
+      isDefault: !!p.isDefault,
+      enabled: p.enabled !== false,
+    };
+  }
+
+  async function updatePrinter(p, changes, successMsg) {
+    const key = 'update:' + p.id;
+    if (state.busy.has(key)) return;
+    setBusy(key, true);
+    renderPrinters();
+    try {
+      await api(`${API.printers}/${encodeURIComponent(p.id)}`, {
+        method: 'PUT',
+        body: JSON.stringify({ ...printerPayload(p), ...changes }),
+      });
+      toast(successMsg);
+      await loadPrinters();
+    } catch (err) {
+      toast(`Could not update ${p.name}: ${err.message}`, 'err', 6000);
+    } finally {
+      setBusy(key, false);
+      renderPrinters();
+    }
+  }
+
+  function setDefault(id) {
+    const p = findPrinter(id);
+    if (!p || p.isDefault) return;
+    return updatePrinter(p, { isDefault: true }, `${p.name} is now the default printer.`);
+  }
+
+  function toggleEnabled(id) {
+    const p = findPrinter(id);
+    if (!p) return;
+    const enable = p.enabled === false;
+    return updatePrinter(p, { enabled: enable }, enable ? `${p.name} enabled.` : `${p.name} disabled.`);
+  }
+
+  async function deletePrinter(id) {
+    const p = findPrinter(id);
+    if (!p) return;
+    const ok = await confirmDialog({
+      title: `Remove ${p.name}?`,
+      message: 'This removes the printer from Lenient Print. You can add it again later.',
+      confirmText: 'Remove printer',
+      danger: true,
+    });
+    if (!ok) return;
+    const key = 'delete:' + id;
+    setBusy(key, true);
+    renderPrinters();
+    try {
+      await api(`${API.printers}/${encodeURIComponent(id)}`, { method: 'DELETE' });
+      delete state.tests[id];
+      toast('Printer removed.');
+      await loadPrinters();
+      renderDiscovered();
+    } catch (err) {
+      toast(`Could not remove printer: ${err.message}`, 'err', 6000);
+    } finally {
+      setBusy(key, false);
+      renderPrinters();
+    }
+  }
+
+  /* ---------- Printers: add / edit form ---------- */
+  function openPrinterDialog(printer = null, prefill = null) {
+    const form = $('#printer-form');
+    form.reset();
+    showFieldErrors({});
+    $('#printer-modal-title').textContent = printer ? 'Edit printer' : 'Add printer';
+    $('#printer-save').textContent = printer ? 'Save changes' : 'Add printer';
+    $('#printer-id').value = printer ? printer.id : '';
+    $('#p-name').value = printer ? (printer.name || '')
+      : (prefill && prefill.name ? String(prefill.name) : '');
+    $('#p-ip').value = printer ? (printer.ip || '')
+      : (prefill && prefill.ip ? String(prefill.ip) : '');
+    $('#p-port').value = printer ? (printer.port || 9100)
+      : (prefill && prefill.port ? Number(prefill.port) : 9100);
+    $('#p-paper').value = printer && printer.paperWidth ? printer.paperWidth : '80mm';
+    $('#p-default').checked = !!(printer && printer.isDefault);
+    const stations = new Set(printer ? (printer.stations || []) : []);
+    $$('input[name="stations"]', form).forEach((cb) => { cb.checked = stations.has(cb.value); });
+    openOverlay($('#printer-modal'));
+  }
+
+  function validatePrinterForm() {
+    const errors = {};
+    const name = $('#p-name').value.trim();
+    const ip = $('#p-ip').value.trim();
+    const portRaw = $('#p-port').value.trim();
+    const port = Number(portRaw);
+    const stations = $$('input[name="stations"]:checked').map((c) => c.value);
+    const editingId = $('#printer-id').value;
+
+    if (!name) errors.name = 'Enter a name so staff can recognise this printer, for example Kitchen Printer.';
+    else if (name.length > 60) errors.name = 'Keep the name under 60 characters.';
+
+    if (!ip) errors.ip = 'Enter the printer’s IP address, for example 192.168.1.50.';
+    else if (!IPV4.test(ip)) errors.ip = 'This is not a valid IP address. Use four numbers from 0 to 255, separated by dots.';
+    else {
+      const dup = state.printers.find((p) => p.id !== editingId && p.ip === ip && Number(p.port) === port);
+      if (dup) errors.ip = `Another printer (${dup.name}) already uses this address and port.`;
+    }
+
+    if (!/^\d+$/.test(portRaw) || port < 1 || port > 65535) {
+      errors.port = 'Port must be a whole number from 1 to 65535. Most receipt printers use 9100.';
+    }
+
+    if (!stations.length) errors.stations = 'Choose at least one station this printer should print for.';
+
+    return {
+      errors,
+      values: {
+        name,
+        ip,
+        port,
+        paperWidth: $('#p-paper').value,
+        stations,
+        isDefault: $('#p-default').checked,
+      },
+    };
+  }
+
+  function showFieldErrors(errors) {
+    ['name', 'ip', 'port', 'stations'].forEach((key) => {
+      const wrap = $(`[data-field="${key}"]`);
+      const msg = errors[key] || '';
+      wrap.classList.toggle('invalid', !!msg);
+      $(`#err-${key}`).textContent = msg;
+      const ctrl = wrap.querySelector('.input');
+      if (ctrl) ctrl.setAttribute('aria-invalid', msg ? 'true' : 'false');
+    });
+  }
+
+  function focusField(key) {
+    const target = key === 'stations' ? $('input[name="stations"]') : $(`#p-${key}`);
+    if (target) target.focus();
+  }
+
+  async function onPrinterSubmit(e) {
+    e.preventDefault();
+    if (state.busy.has('save-printer')) return;
+    const { errors, values } = validatePrinterForm();
+    showFieldErrors(errors);
+    const firstError = Object.keys(errors)[0];
+    if (firstError) { focusField(firstError); return; }
+
+    const id = $('#printer-id').value;
+    const saveBtn = $('#printer-save');
+    const cancelBtn = $('#printer-cancel');
+    const existing = id ? findPrinter(id) : null;
+    const body = id ? { ...values, enabled: existing ? existing.enabled !== false : true } : values;
+
+    setBusy('save-printer', true);
+    saveBtn.disabled = true;
+    cancelBtn.disabled = true;
+    saveBtn.innerHTML = '<span class="spinner"></span>Saving…';
+    try {
+      if (id) {
+        await api(`${API.printers}/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify(body) });
+      } else {
+        await api(API.printers, { method: 'POST', body: JSON.stringify(body) });
+      }
+      closeOverlay($('#printer-modal'));
+      toast(id ? 'Printer updated.' : 'Printer added.');
+      await loadPrinters();
+      renderDiscovered();
+    } catch (err) {
+      toast(`Could not save printer: ${err.message}`, 'err', 6000);
+    } finally {
+      setBusy('save-printer', false);
+      saveBtn.disabled = false;
+      cancelBtn.disabled = false;
+      saveBtn.textContent = id ? 'Save changes' : 'Add printer';
+    }
+  }
+
+  /* ---------- Test print ---------- */
+  function updateTestBtn() {
+    const b = $('#btn-send-test');
+    const busy = state.busy.has('test-print');
+    const offline = state.online === false;
+    const key = `${busy}|${offline}`;
+    if (b.dataset.k === key) return;
+    b.dataset.k = key;
+    b.disabled = offline || busy;
+    b.title = offline ? 'Unavailable while the service is offline' : 'Send a test print to the default printer';
+    b.innerHTML = busy ? '<span class="spinner"></span>Sending…' : 'Send Test Print';
+  }
+
+  async function sendTestPrint() {
+    if (state.busy.has('test-print')) return;
+    setBusy('test-print', true);
+    updateTestBtn();
+    try {
+      const data = await api(API.print, { method: 'POST', body: JSON.stringify({ type: 'test' }) });
+      if (!data.success) throw new ApiError(data.error ? String(data.error).slice(0, 200) : 'The service did not accept the job.');
+      const ref = data.jobId ? String(data.jobId).slice(-8) : 'accepted';
+      toast(`Test print queued (${ref}). The queue will update shortly.`);
+      await loadStatus();
+    } catch (err) {
+      toast(`Test print failed: ${err.message}`, 'err', 6000);
+    } finally {
+      setBusy('test-print', false);
+      updateTestBtn();
+    }
+  }
+
+  /* ---------- Overview ---------- */
+  function activePrinters() {
+    if (state.printersLoaded) return state.printers;
+    return state.status && Array.isArray(state.status.printers) ? state.status.printers : [];
+  }
+
+  function statCard(label, value, sub, tone, ico) {
+    return `<div class="card stat">
+      <div class="stat-top"><span class="stat-label">${esc(label)}</span><span class="stat-ico">${icon(ico)}</span></div>
+      <div class="stat-value ${tone}">${esc(value)}</div>
+      <div class="stat-sub">${esc(sub)}</div>
+    </div>`;
+  }
+
+  function healthRow(label, tone, text, detail) {
+    return `<div class="health-row">
+      <div class="health-label">${esc(label)}</div>
+      <div class="health-state">${pill(tone, text)}</div>
+      <div class="health-detail">${esc(detail)}</div>
+    </div>`;
+  }
+
+  function renderOverview() {
+    const offline = state.online === false;
+    const unknown = state.online === null;
+    const down = offline || unknown;
+    const jobs = jobsList();
+    const qc = state.status && state.status.queueCounts ? state.status.queueCounts : null;
+    const count = (s) => qc && typeof qc[s] === 'number'
+      ? qc[s]
+      : jobs.filter((j) => j.status === s).length;
+    const pending = qc ? (Number(qc.pending || 0) + Number(qc.processing || 0)) : (count('pending') + count('processing'));
+    const failed = count('failed');
+    const printers = activePrinters();
+    const enabled = printers.filter((p) => p.enabled !== false);
+    const v = (n) => (down ? '—' : String(n));
+
+    setHTML($('#stat-cards'), [
+      statCard('Service status', unknown ? 'Checking' : offline ? 'Offline' : 'Online',
+        offline ? 'Cannot reach the service' : 'Printing service',
+        offline ? 'err' : unknown ? '' : 'ok', 'heart'),
+      statCard('Active printers', v(enabled.length), `${printers.length} configured`, '', 'printer'),
+      statCard('Pending jobs', v(pending), 'Waiting or printing', '', 'queue'),
+      statCard('Completed jobs', v(count('completed')), 'In the service job log', '', 'check'),
+      statCard('Failed jobs', v(failed), failed && !down ? 'Review in Print History' : 'None recorded',
+        failed && !down ? 'err' : '', 'alert'),
+    ].join(''));
+
+    const rows = [];
+    if (unknown) rows.push(healthRow('Printing service', '', 'Checking', 'Contacting the service…'));
+    else if (offline) rows.push(healthRow('Printing service', 'err', 'Offline', state.offlineReason || 'The service did not respond.'));
+    else rows.push(healthRow('Printing service', 'ok', 'Online', `Last checked ${timeOf(state.lastChecked)}`));
+
+    if (down) {
+      rows.push(healthRow('Printer connectivity', '', '—', 'Unavailable until the service is reachable'));
+    } else if (!state.printersLoaded) {
+      rows.push(healthRow('Printer connectivity', '', 'Loading', 'Loading printer configuration…'));
+    } else if (!enabled.length) {
+      rows.push(healthRow('Printer connectivity', 'warn', 'No active printers', 'Add or enable a printer to start printing.'));
+    } else {
+      const bad = enabled.filter((p) => state.tests[p.id] && state.tests[p.id].state === 'unreachable');
+      const untested = enabled.filter((p) => !state.tests[p.id] || state.tests[p.id].state !== 'reachable');
+      if (bad.length) {
+        rows.push(healthRow('Printer connectivity', 'err', `${bad.length} unreachable`,
+          bad.map((p) => p.name).join(', ') + ': use Test on the Printers page.'));
+      } else if (untested.length) {
+        rows.push(healthRow('Printer connectivity', 'warn', `${untested.length} not tested`,
+          'Use Test on each printer to check it.'));
+      } else {
+        rows.push(healthRow('Printer connectivity', 'ok', 'All reachable',
+          'Based on the most recent test run in this browser.'));
       }
     }
 
-    async function deletePrinter(id) {
-      if (!confirm("Delete this printer?")) return;
-      try {
-        const res = await fetch(`/printers/${id}`, { method: "DELETE" });
-        if (res.ok) loadPrinters();
-        else alert("Delete failed");
-      } catch (e) {
-        alert("Error: " + e.message);
-      }
+    if (down) {
+      rows.push(healthRow('Print queue', '', '—', 'Unavailable until the service is reachable'));
+    } else {
+      rows.push(pending
+        ? healthRow('Print queue', 'warn', `${pending} waiting`, 'Jobs are waiting to print or are printing.')
+        : healthRow('Print queue', 'ok', 'Clear', 'No jobs waiting.'));
     }
 
-    async function testPrinter(id) {
-      try {
-        const res = await fetch(`/printers/${id}/test`, { method: "POST" });
-        const data = await res.json();
-        alert(data.reachable ? "✅ Printer reachable" : "❌ Not reachable: " + (data.error || "unknown"));
-      } catch (e) {
-        alert("Error: " + e.message);
-      }
+    if (!state.printersLoaded || down) {
+      rows.push(healthRow('Default printer', '', '—', 'Loading printer configuration…'));
+    } else {
+      const defaults = printers.filter((p) => p.isDefault);
+      if (defaults.length === 1) rows.push(healthRow('Default printer', 'ok', defaults[0].name, 'Used for test prints and as the fallback.'));
+      else if (!defaults.length) rows.push(healthRow('Default printer', 'warn', 'Not set', 'Choose a default printer on the Printers page.'));
+      else rows.push(healthRow('Default printer', 'warn', 'Multiple set', 'Only one printer should be the default.'));
     }
 
-    async function sendTestPrint() {
-      try {
-        const res = await fetch("/print", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ type: "test" }),
-        });
-        const data = await res.json();
-        if (data.success) {
-          alert("Test print queued: " + data.jobId.slice(-8));
-          loadStatus();
-        } else {
-          alert("Failed: " + (data.error || "unknown"));
-        }
-      } catch (e) {
-        alert("Error: " + e.message);
-      }
+    const lastSuccess = jobs
+      .filter((j) => j.status === 'completed' && j.createdAt)
+      .sort((a, b) => ts(b) - ts(a))[0];
+    if (down) rows.push(healthRow('Last successful print', '', '—', 'Unavailable until the service is reachable'));
+    else rows.push(lastSuccess
+      ? healthRow('Last successful print', 'ok', fmtDate(lastSuccess.createdAt), 'Most recent completed job in the service log.')
+      : healthRow('Last successful print', '', 'None recorded', 'No completed jobs in the service log yet.'));
+
+    setHTML($('#health-list'), rows.join(''));
+    $('#health-updated').textContent = unknown
+      ? 'Waiting for service…'
+      : `${offline ? 'Last attempt' : 'Updated'} ${timeOf(state.lastChecked)}`;
+  }
+
+  /* ---------- Queue and history ---------- */
+  function jobRowHTML(j) {
+    return `<tr class="clickable" tabindex="0" data-job-id="${esc(j.id)}" title="View job details">
+      <td class="mono" title="${esc(j.id)}">${esc(shortId(j.id))}</td>
+      <td>${esc(typeLabel(j.type))}</td>
+      <td>${esc(j.printer || '—')}</td>
+      <td>${esc(stationLabel(j.station) || '—')}</td>
+      <td class="muted num">${esc(fmtDate(j.createdAt))}</td>
+      <td>${pill((STATUS_META[j.status] || {}).tone || '', (STATUS_META[j.status] || {}).label || 'Unknown')}</td>
+    </tr>`;
+  }
+
+  function renderQueue() {
+    const body = $('#queue-body');
+    const summary = $('#queue-summary');
+    if (state.online === null) return setHTML(body, loadingRow(6));
+    if (state.online === false) {
+      summary.textContent = 'Unavailable while the service is offline.';
+      return setHTML(body, emptyRow(6, 'alert', 'Service unavailable', 'Jobs appear here once Lenient Print reconnects.'));
     }
+    const jobs = jobsList()
+      .filter((j) => j.status === 'pending' || j.status === 'processing')
+      .sort((a, b) => ts(a) - ts(b));
+    summary.textContent = jobs.length
+      ? `${jobs.length} job${jobs.length === 1 ? '' : 's'} waiting or printing`
+      : 'Nothing is waiting to print.';
+    setHTML(body, jobs.length
+      ? jobs.map(jobRowHTML).join('')
+      : emptyRow(6, 'queue', 'Queue is clear', 'Jobs appear here while they wait to print or are printing.'));
+  }
 
-    // Auto-refresh
-    setInterval(() => {
-      if (currentTab === "status" || currentTab === "jobs") loadStatus();
-    }, 3000);
+  let typeKey = '';
+  function syncTypeFilter(jobs) {
+    const types = [...new Set(jobs.map((j) => j.type).filter(Boolean))].sort();
+    const key = types.join('|');
+    if (key === typeKey) return;
+    typeKey = key;
+    const sel = $('#h-type');
+    sel.innerHTML = '<option value="">All document types</option>'
+      + types.map((t) => `<option value="${esc(t)}">${esc(typeLabel(t))}</option>`).join('');
+    sel.value = types.includes(state.history.type) ? state.history.type : '';
+    state.history.type = sel.value;
+  }
 
-    loadStatus();
-  </script>
+  function renderHistory() {
+    const body = $('#history-body');
+    const count = $('#history-count');
+    if (state.online === null) { count.textContent = 'Loading…'; return setHTML(body, loadingRow(6)); }
+    if (state.online === false) {
+      count.textContent = 'Unavailable while offline';
+      return setHTML(body, emptyRow(6, 'alert', 'Service unavailable', 'History loads again once Lenient Print reconnects.'));
+    }
+    const all = jobsList().sort((a, b) => ts(b) - ts(a));
+    syncTypeFilter(all);
+
+    const f = state.history;
+    const q = f.q.trim().toLowerCase();
+    const now = new Date();
+    const rows = all.filter((j) => {
+      if (f.status && j.status !== f.status) return false;
+      if (f.type && j.type !== f.type) return false;
+      if (f.range) {
+        if (!j.createdAt) return false;
+        const outside = f.range === 'today'
+          ? j.createdAt.toDateString() !== now.toDateString()
+          : now - j.createdAt > RANGE_MS[f.range];
+        if (outside) return false;
+      }
+      if (q) {
+        const hay = [j.id, j.type, typeLabel(j.type), j.station, stationLabel(j.station), j.printer, j.status]
+          .join(' ').toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    count.textContent = `Showing ${rows.length} of ${all.length} job${all.length === 1 ? '' : 's'}`;
+    setHTML(body, rows.length
+      ? rows.map(jobRowHTML).join('')
+      : (all.length
+          ? emptyRow(6, 'search', 'No jobs match these filters', 'Try a different search or clear the filters.')
+          : emptyRow(6, 'history', 'No jobs recorded yet', 'Jobs appear here once they are sent to the service.')));
+  }
+
+  function openJob(id) {
+    const j = jobsList().find((x) => x.id === id);
+    if (!j) return toast('This job is no longer in the service log.', 'warn');
+    $('#job-note').textContent = STATUS_NOTE[j.status] || 'The service reported an unrecognised status.';
+    const rows = [
+      ['Job ID', j.id || '—'],
+      ['Document type', typeLabel(j.type)],
+      ['Printer', j.printer || '—'],
+      ['Station', stationLabel(j.station) || '—'],
+      ['Submitted', fmtDate(j.createdAt)],
+      ['Status', (STATUS_META[j.status] || {}).label || 'Unknown'],
+    ];
+    if (j.error) rows.push(['Service message', j.error]);
+    setHTML($('#job-dl'), rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join(''));
+    openOverlay($('#job-modal'));
+  }
+
+  /* ---------- Settings ---------- */
+  function renderSettings() {
+    const on = state.online;
+    setHTML($('#set-status'), on === null ? pill('', 'Checking') : on ? pill('ok', 'Online') : pill('err', 'Offline'));
+    $('#set-endpoint').textContent = window.location.origin && window.location.origin !== 'null'
+      ? window.location.origin
+      : 'Opened from a local file';
+    $('#set-checked').textContent = state.lastChecked ? timeOf(state.lastChecked) : '—';
+    $('#set-version').textContent = state.version ? `v${state.version}` : 'Not reported by the service';
+    const def = state.printers.find((p) => p.isDefault);
+    $('#set-default').textContent = !state.printersLoaded ? 'Loading…' : def ? def.name : 'Not set';
+    setHTML($('#set-paper'), state.printers.length
+      ? state.printers.map((p) => `<tr>
+          <td>${esc(p.name)}</td>
+          <td>${esc(paperLabel(p.paperWidth))}</td>
+          <td>${(p.stations || []).map((s) => `<span class="chip">${esc(stationLabel(s))}</span>`).join('') || '—'}</td>
+          <td>${p.enabled === false ? pill('', 'Disabled') : pill('ok', 'Enabled')}</td>
+        </tr>`).join('')
+      : '<tr><td colspan="4" class="muted">No printers configured.</td></tr>');
+  }
+
+  /* ---------- Shared rendering ---------- */
+  function renderBanners() {
+    const parts = [];
+    if (state.online === false) {
+      parts.push(`<div class="banner"><span data-icon="alert"></span>Cannot reach the Lenient Print service. Retrying automatically.</div>`);
+    }
+    if (state.printersLoaded && state.printers.filter((p) => p.isDefault).length > 1) {
+      parts.push(`<div class="banner warn"><span data-icon="alert"></span>More than one printer is marked as default. Keep only the printer you want as the default.</div>`);
+    }
+    setHTML($('#banner-slot'), parts.join(''));
+    hydrateIcons($('#banner-slot'));
+  }
+
+  function renderConnection() {
+    const dot = $('#conn-dot');
+    dot.className = 'dot' + (state.online === true ? ' ok pulse' : state.online === false ? ' err' : '');
+    $('#conn-text').textContent = state.online === true ? 'Connected' : state.online === false ? 'Offline' : 'Checking…';
+    const v = $('#app-version');
+    v.hidden = !state.version;
+    v.textContent = state.version ? `v${state.version}` : '';
+  }
+
+  function renderNav() {
+    const pending = jobsList().filter((j) => j.status === 'pending' || j.status === 'processing').length;
+    const q = $('#nav-queue');
+    q.hidden = !(state.online && pending);
+    q.textContent = pending;
+    q.classList.toggle('live', pending > 0);
+    const pr = $('#nav-printers');
+    pr.hidden = !state.printersLoaded || !state.printers.length;
+    pr.textContent = state.printers.length;
+  }
+
+  function renderScanButton() {
+    const btn = $('[data-action="scan-lan"]');
+    if (!btn) return;
+    const busy = state.discovering || state.busy.has('scan-lan');
+    const offline = state.online === false;
+    btn.disabled = busy || offline;
+    btn.title = offline ? 'Unavailable while the service is offline' : 'Scan the local network for printers';
+    btn.innerHTML = busy
+      ? `<span class="spinner"></span>Scanning…`
+      : `${icon('scan')}Scan LAN`;
+  }
+
+  function renderAll() {
+    renderConnection();
+    renderBanners();
+    renderOverview();
+    renderQueue();
+    renderHistory();
+    renderSettings();
+    renderNav();
+    renderScanButton();
+    updateTestBtn();
+  }
+
+  async function refreshAll() {
+    await Promise.all([loadStatus(), loadPrinters()]);
+  }
+
+  /* ---------- Navigation ---------- */
+  function go(view, { replace = false } = {}) {
+    if (!VIEWS.includes(view)) view = 'overview';
+    state.view = view;
+    $$('.view').forEach((v) => { v.hidden = v.dataset.view !== view; });
+    $$('.nav-item').forEach((b) => {
+      const on = b.dataset.nav === view;
+      b.classList.toggle('active', on);
+      if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
+    if (location.hash !== '#' + view) {
+      history[replace ? 'replaceState' : 'pushState'](null, '', '#' + view);
+    }
+    document.title = `${TITLES[view]} | Lenient Print`;
+    if (view === 'printers' || view === 'settings') loadPrinters();
+    renderAll();
+  }
+
+  /* ---------- Actions ---------- */
+  function handleAction(action, id, el) {
+    switch (action) {
+      case 'send-test': return sendTestPrint();
+      case 'refresh': return refreshAll();
+      case 'scan-lan': return scanLan();
+      case 'close-discovered': state.discovered = null; renderDiscovered(); return;
+      case 'use-discovered': {
+        if (!el) return;
+        const ip = el.dataset.ip || '';
+        const port = Number(el.dataset.port) || 9100;
+        const name = el.dataset.name || '';
+        return useDiscovered(ip, port, name);
+      }
+      case 'add-printer': return openPrinterDialog(null);
+      case 'edit-printer': {
+        const p = findPrinter(id);
+        return p ? openPrinterDialog(p) : toast('That printer is no longer configured.', 'warn');
+      }
+      case 'test-printer': return testPrinter(id);
+      case 'set-default': return setDefault(id);
+      case 'toggle-enabled': return toggleEnabled(id);
+      case 'delete-printer': return deletePrinter(id);
+      case 'reload-printers': return loadPrinters();
+      case 'close-printer':
+        if (!state.busy.has('save-printer')) closeOverlay($('#printer-modal'));
+        return;
+      case 'close-job': return closeOverlay($('#job-modal'));
+    }
+  }
+
+  /* ---------- Event wiring ---------- */
+  function bindEvents() {
+    document.addEventListener('click', (e) => {
+      const nav = e.target.closest('[data-nav]');
+      if (nav) { go(nav.dataset.nav); return; }
+
+      const actionEl = e.target.closest('[data-action]');
+      if (actionEl) {
+        if (!actionEl.disabled) handleAction(actionEl.dataset.action, actionEl.dataset.id, actionEl);
+        return;
+      }
+
+      const jobRow = e.target.closest('tr[data-job-id]');
+      if (jobRow) { openJob(jobRow.dataset.jobId); return; }
+
+      if (e.target.classList && e.target.classList.contains('overlay')) {
+        if (e.target.id === 'confirm-modal') $('#confirm-cancel').click();
+        else if (e.target.id === 'printer-modal') handleAction('close-printer');
+        else closeOverlay(e.target);
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const open = $$('.overlay.open');
+        const top = open[open.length - 1];
+        if (!top) return;
+        if (top.id === 'confirm-modal') $('#confirm-cancel').click();
+        else if (top.id === 'printer-modal') handleAction('close-printer');
+        else closeOverlay(top);
+      }
+      if (e.key === 'Enter' && e.target.matches && e.target.matches('tr[data-job-id]')) {
+        openJob(e.target.dataset.jobId);
+      }
+    });
+
+    $('#printer-form').addEventListener('submit', onPrinterSubmit);
+    $('#h-search').addEventListener('input', (e) => { state.history.q = e.target.value; renderHistory(); });
+    $('#h-status').addEventListener('change', (e) => { state.history.status = e.target.value; renderHistory(); });
+    $('#h-type').addEventListener('change', (e) => { state.history.type = e.target.value; renderHistory(); });
+    $('#h-range').addEventListener('change', (e) => { state.history.range = e.target.value; renderHistory(); });
+    window.addEventListener('hashchange', () => go(location.hash.slice(1), { replace: true }));
+  }
+
+  /* ---------- Start ---------- */
+  function init() {
+    hydrateIcons();
+    bindEvents();
+    go(location.hash.slice(1) || 'overview', { replace: true });
+    if (!state.printersLoaded) loadPrinters();
+    startPolling();
+  }
+
+  init();
+})();
+</script>
 </body>
 </html>

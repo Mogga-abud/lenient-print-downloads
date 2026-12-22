@@ -21,6 +21,7 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import { logger } from "../monitoring/logger.js";
 import { getSettings } from "../config/settings.js";
+import type { PrinterConfig } from "./printerCapabilities.js";
 
 export interface PrinterEntry {
   id: string;
@@ -40,6 +41,34 @@ export interface PrinterRegistryData {
 
 const REGISTRY_FILE = path.join(process.cwd(), "data", "printers.json");
 const REGISTRY_VERSION = 1;
+
+// ------------------------------------------------------------------
+// PAPER WIDTH → CHARS PER LINE
+// ------------------------------------------------------------------
+
+export const CHARS_58MM = 32;
+export const CHARS_80MM = 48;
+
+/** Canonical ESC/POS Font A column width for the paper. */
+export function charsPerLineForPaper(pw: "58mm" | "80mm" | number): number {
+  if (typeof pw === "number") return pw >= 75 ? CHARS_80MM : CHARS_58MM;
+  return pw === "80mm" ? CHARS_80MM : CHARS_58MM;
+}
+
+/** Convert a registry entry into the PrinterConfig used by the ESC/POS printer. */
+export function entryToPrinterConfig(entry: PrinterEntry): PrinterConfig {
+  const settings = getSettings();
+  const charsPerLine = charsPerLineForPaper(entry.paperWidth);
+  return {
+    ip: entry.ip,
+    port: entry.port,
+    timeoutMs: settings.printerTimeoutMs,
+    name: entry.name,
+    paperWidthMm: entry.paperWidth === "80mm" ? 80 : 58,
+    charsPerLine,
+    station: (entry.stations[0] as any) || "cashier",
+  } as PrinterConfig;
+}
 
 // ------------------------------------------------------------------
 // LOAD / SAVE

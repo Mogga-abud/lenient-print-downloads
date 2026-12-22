@@ -13,3 +13,15 @@ src/**/*.js
 src/**/*.js.map
 tests/**/*.js
 tests/**/*.js.map
+
+tests/fixtures/received/
+
+tests/fixtures/received/
+
+installer/prod-deps/
+
+cloud/.env
+
+.api-key-*.txt
+
+.new-device-id.txt

@@ -1,3 +1,4 @@
+// src/printing/receiptPrinter.ts
 import { EscPos } from "./escpos.js";
 import type { PrinterConfig } from "./printerConfig.js";
 
@@ -6,22 +7,22 @@ export interface TestReceiptOptions { connectionSuccess: boolean; }
 export function buildTestReceipt(p: PrinterConfig, o: TestReceiptOptions): Buffer {
   const w = p.charsPerLine;
   const e = new EscPos();
-  
+
   e.codePage(0);
   e.lineSpacing(30);
 
   // --- HEADER ---
   e.alignCenter();
-  e.boldOn().doubleOn(); 
-  e.line("LENIENT PRINT"); 
+  e.boldOn().doubleOn();
+  e.line("LENIENT PRINT");
   e.doubleOff().boldOff();
   e.line("BY NOTIONTECH");
   e.separator(w, "=");
   e.feed(1);
 
   // --- TITLE ---
-  e.boldOn(); 
-  e.line("PRINTER CONNECTION TEST"); 
+  e.boldOn();
+  e.line("PRINTER CONNECTION TEST");
   e.boldOff();
   e.feed(1);
 
@@ -32,38 +33,38 @@ export function buildTestReceipt(p: PrinterConfig, o: TestReceiptOptions): Buffe
   e.row("Protocol:", "ESC/POS", w);
   e.row("Station:", p.station.toUpperCase(), w);
   e.feed(1);
-  
+
   e.separator(w, "-");
   e.feed(1);
 
   // --- STATUS ---
   e.alignCenter();
   if (o.connectionSuccess) {
-    e.boldOn().doubleOn(); 
-    e.line("Connection: SUCCESS"); 
+    e.boldOn().doubleOn();
+    e.line("Connection: SUCCESS");
     e.doubleOff().boldOff();
     e.feed(1);
     e.line("TEST PRINT SUCCESSFUL");
   } else {
-    e.boldOn(); 
-    e.line("Connection: FAILED"); 
+    e.boldOn();
+    e.line("Connection: FAILED");
     e.boldOff();
     e.line("Check network / printer power");
   }
-  
+
   e.feed(1);
   e.separator(w, "=");
   e.line("Powered by NotionTech");
-  
+
   // --- FOOTER & AUTO-CUT ---
-  e.feed(5); 
-  e.cut();   
+  e.feed(5);
+  e.cut();
 
   return e.build();
 }
 
 // ------------------------------------------------------------------
-// POS RECEIPT (reads payload from Lenient POS via the bridge)
+// POS RECEIPT
 // ------------------------------------------------------------------
 
 export interface PosReceiptPayload {
@@ -73,6 +74,8 @@ export interface PosReceiptPayload {
   cashierName?: string;
   customerName?: string;
   businessName?: string;
+  /** Business logo URL — fetched and cached by the worker */
+  businessLogoUrl?: string;
   items?: Array<{
     name: string;
     quantity: number;
@@ -90,11 +93,26 @@ export interface PosReceiptPayload {
   amountPaid?: number;
   change?: number;
   currency?: string;
+  /** Pre-rendered 1-bit logo bitmap (set by worker before calling buildPosReceipt) */
+  logoRaster?: {
+    data: Buffer;        // MSB-first 1-bit packed, 1 = black
+    width: number;       // dots (e.g. 384 for 58mm, 576 for 80mm)
+    height: number;      // dots
+  };
 }
 
 function money(n: number | undefined | null): string {
   const v = Number(n ?? 0);
   return v.toLocaleString("en-US", { maximumFractionDigits: 0 });
+}
+
+/** Center a string with proper visual width. Handles double-width chars. */
+function center(e: EscPos, s: string, w: number, double = false): void {
+  const visual = double ? Math.floor(w / 2) : w;
+  const t = s.length > visual ? s.slice(0, visual) : s;
+  const pad = Math.max(0, Math.floor((visual - t.length) / 2));
+  e.alignLeft();
+  e.line(" ".repeat(pad) + t);
 }
 
 export function buildPosReceipt(p: PrinterConfig, payload: PosReceiptPayload): Buffer {
@@ -112,11 +130,19 @@ export function buildPosReceipt(p: PrinterConfig, payload: PosReceiptPayload): B
   const dateStr = now.toLocaleDateString();
   const timeStr = now.toLocaleTimeString();
 
+  // --- LOGO ---
+  if (payload.logoRaster) {
+    e.alignCenter();
+    e.raster(payload.logoRaster.data, payload.logoRaster.width, payload.logoRaster.height);
+    e.feed(1);
+  }
+
   // --- HEADER ---
   e.alignCenter();
   e.boldOn().doubleOn();
-  e.line(businessName);
+  center(e, businessName, w, true);
   e.doubleOff().boldOff();
+  e.alignCenter();
   e.line("RECEIPT");
   e.separator(w, "=");
   e.feed(1);

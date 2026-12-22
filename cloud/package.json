@@ -1,0 +1,26 @@
+{
+  "name": "lenient-print-cloud",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js"
+  },
+  "dependencies": {
+    "@fastify/jwt": "^10.2.9",
+    "@fastify/rate-limit": "^11.3.1",
+    "@fastify/websocket": "^11.3.8",
+    "dotenv": "^16.4.0",
+    "fastify": "^5.0.0",
+    "jsonwebtoken": "^9.0.3",
+    "postgres": "^3.4.0"
+  },
+  "devDependencies": {
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0"
+  }
+}

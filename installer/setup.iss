@@ -1,4 +1,4 @@
-; Lenient Print v0.2.3 - Inno Setup script
+; Lenient Print v0.2.4 - Inno Setup script
 ; NotionTech Uganda
 
 [Setup]
@@ -6,7 +6,8 @@ AppName=Lenient Print
 AppVersion=0.2.4
 AppPublisher=NotionTech
 AppPublisherURL=https://notiontech.co.ug
-DefaultDirName={autopf}\Lenient Print
+DefaultDirName=E:\Lenient
+DisableDirPage=no
 DefaultGroupName=Lenient Print
 DisableProgramGroupPage=yes
 PrivilegesRequired=admin
@@ -29,21 +30,22 @@ Source: "LenientPrintService.exe";       DestDir: "{app}"; Flags: ignoreversion
 Source: "LenientPrintService.xml";       DestDir: "{app}"; Flags: ignoreversion
 Source: "..\package.json";               DestDir: "{app}"; Flags: ignoreversion
 Source: "..\package-lock.json";          DestDir: "{app}"; Flags: ignoreversion skipifsourcedoesntexist
-Source: "..\.env";                       DestDir: "{app}"; Flags: ignoreversion
+Source: "..\.env.example";               DestDir: "{app}"; Flags: ignoreversion
 Source: "..\dist\*";                     DestDir: "{app}\dist";      Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "..\node_modules\*";             DestDir: "{app}\node_modules"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "prod-deps\node_modules\*";      DestDir: "{app}\node_modules"; Excludes: "sharp\src,sharp\install"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "..\public\*";                   DestDir: "{app}\public";    Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Dirs]
-Name: "{app}\data"; Permissions: users-modify
-Name: "{app}\logs"; Permissions: users-modify
+Name: "{app}\data";   Permissions: users-modify
+Name: "{app}\logs";   Permissions: users-modify
+Name: "{app}\public"; Permissions: users-modify
 
 [Run]
-Filename: "http://127.0.0.1:9000/"; Description: "Open Lenient Print Dashboard"; Flags: postinstall shellexec nowait skipifsilent
+Filename: "http://127.0.0.1:9101/"; Description: "Open Lenient Print Dashboard"; Flags: postinstall shellexec nowait skipifsilent
 
 [UninstallRun]
 Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=""Lenient Print - Outbound 9100"""; Flags: runhidden waituntilterminated; RunOnceId: "LpFwOut"
-Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=""Lenient Print - Inbound 9000"""; Flags: runhidden waituntilterminated; RunOnceId: "LpFwIn"
+Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=""Lenient Print - Inbound 9101"""; Flags: runhidden waituntilterminated; RunOnceId: "LpFwIn"
 Filename: "{app}\LenientPrintService.exe"; Parameters: "stop";      Flags: runhidden waituntilterminated; RunOnceId: "LenientPrintSvcStop"
 Filename: "{app}\LenientPrintService.exe"; Parameters: "uninstall"; Flags: runhidden waituntilterminated; RunOnceId: "LenientPrintSvcUninstall"
 
@@ -67,8 +69,8 @@ begin
   Args := 'advfirewall firewall add rule name="' + RuleName + '" dir=out action=allow program="' + NodeExe + '" protocol=TCP remoteport=9100 enable=yes profile=any';
   Exec('netsh', Args, '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
 
-  RuleName := 'Lenient Print - Inbound 9000';
-  Args := 'advfirewall firewall add rule name="' + RuleName + '" dir=in action=allow program="' + NodeExe + '" protocol=TCP localport=9000 enable=yes profile=any';
+  RuleName := 'Lenient Print - Inbound 9101';
+  Args := 'advfirewall firewall add rule name="' + RuleName + '" dir=in action=allow program="' + NodeExe + '" protocol=TCP localport=9101 enable=yes profile=any';
   Exec('netsh', Args, '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
 end;
 
@@ -86,6 +88,7 @@ var
   XmlPath: String;
   AnsiContent: AnsiString;
   UnicodeContent: String;
+  AppDir: String;
 begin
   XmlPath := ExpandConstant('{app}\LenientPrintService.xml');
   if not FileExists(XmlPath) then Exit;
@@ -93,11 +96,45 @@ begin
   if LoadStringFromFile(XmlPath, AnsiContent) then
   begin
     UnicodeContent := String(AnsiContent);
-    StringChangeEx(UnicodeContent, 'E:\dev\lenient-print-service', ExpandConstant('{app}'), True);
-    StringChangeEx(UnicodeContent, 'C:\Program Files\nodejs\node.exe', ExpandConstant('{app}\node.exe'), True);
+    AppDir := ExpandConstant('{app}');
+
+    // Rewrite dev-machine hardcoded paths to the install dir
+    StringChangeEx(UnicodeContent, 'E:\dev\lenient-print-service', AppDir, True);
+    StringChangeEx(UnicodeContent, 'e:\dev\lenient-print-service', AppDir, True);
+    StringChangeEx(UnicodeContent, 'C:\Program Files\nodejs\node.exe', AppDir + '\node.exe', True);
+    StringChangeEx(UnicodeContent, 'C:\Program Files\nodejs',          AppDir, True);
+
+    // Ensure executable and arguments are quoted — required when {app} contains spaces.
+    // WinSW passes <arguments> to CreateProcess; without quotes, Windows splits the
+    // path at the space and node.exe fails with "Cannot find module 'E:\Lenient'".
+    StringChangeEx(UnicodeContent,
+      '<executable>' + AppDir + '\node.exe</executable>',
+      '<executable>"' + AppDir + '\node.exe"</executable>', True);
+    StringChangeEx(UnicodeContent,
+      '<arguments>' + AppDir + '\dist\main.js</arguments>',
+      '<arguments>"' + AppDir + '\dist\main.js"</arguments>', True);
+
     AnsiContent := AnsiString(UnicodeContent);
     SaveStringToFile(XmlPath, AnsiContent, False);
+
+    // Sanity: warn if any E:\dev reference survived the rewrite
+    if Pos('E:\dev', String(AnsiContent)) > 0 then
+      MsgBox('Warning: LenientPrintService.xml still contains an E:\dev path after rewrite.' + #13#10 +
+             'Check the service XML manually.', mbError, MB_OK);
   end;
+end;
+
+procedure EnsureEnvFile();
+var
+  EnvExample: String;
+  EnvTarget: String;
+begin
+  EnvExample := ExpandConstant('{app}\.env.example');
+  EnvTarget  := ExpandConstant('{app}\.env');
+
+  // Only create .env if it doesn't already exist. Never overwrite an existing .env.
+  if (FileExists(EnvExample)) and (not FileExists(EnvTarget)) then
+    CopyFile(EnvExample, EnvTarget, False);
 end;
 
 procedure CurStepChanged(CurStep: TSetupStep);
@@ -107,6 +144,7 @@ begin
   if CurStep = ssPostInstall then
   begin
     RewriteServiceXml();
+    EnsureEnvFile();
     AddFirewallRules();
     ClearStaleQueue();
     Exec(ExpandConstant('{app}\LenientPrintService.exe'), 'install', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);

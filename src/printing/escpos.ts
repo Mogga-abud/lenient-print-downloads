@@ -1,3 +1,5 @@
+// src/printing/escpos.ts
+
 export const ESC = 0x1b, GS = 0x1d, LF = 0x0a;
 
 export class EscPos {
@@ -22,13 +24,39 @@ export class EscPos {
     return this.push(Buffer.from(s.replace(/[^\x20-\x7e\r\n\t]/g, "?"), "ascii"));
   }
   line(s = ""): this { return this.text(s).feed(1); }
+
+  /** Center a line within `w` columns (visual columns). */
   centerLine(s: string, w: number): this {
     const t = s.length > w ? s.slice(0, w) : s;
-    return this.line(" ".repeat(Math.max(0, Math.floor((w - t.length) / 2))) + t);
+    const pad = Math.max(0, Math.floor((w - t.length) / 2));
+    return this.line(" ".repeat(pad) + t);
   }
+
+  /** Label left, value right, padded to `w` columns. */
   row(label: string, value: string, w: number): this {
-    return this.line(label + " ".repeat(Math.max(1, w - label.length - value.length)) + value);
+    const gap = Math.max(1, w - label.length - value.length);
+    return this.line(label + " ".repeat(gap) + value);
   }
+
+  /** Full-width separator line. */
   separator(w: number, c = "-"): this { return this.line(c.repeat(w)); }
+
+  /**
+   * Print a 1-bit monochrome raster bitmap using ESC/POS `GS v 0`.
+   * `bitmap` is widthBytes * height, MSB-first, 1 = black.
+   * `dotsWidth` = bitmap width in pixels (must be multiple of 8, <= 576 for 80mm @ 203dpi).
+   */
+  raster(bitmap: Buffer, dotsWidth: number, dotsHeight: number): this {
+    const widthBytes = Math.ceil(dotsWidth / 8);
+    const xL = widthBytes & 0xff;
+    const xH = (widthBytes >> 8) & 0xff;
+    const yL = dotsHeight & 0xff;
+    const yH = (dotsHeight >> 8) & 0xff;
+    // GS v 0 m xL xH yL yH <data>
+    this.push([GS, 0x76, 0x30, 0x00, xL, xH, yL, yH]);
+    this.push(bitmap);
+    return this;
+  }
+
   build(): Buffer { return Buffer.concat(this.chunks); }
 }
