@@ -25,3 +25,5 @@ cloud/.env
 .api-key-*.txt
 
 .new-device-id.txt
+
+.staging-db-url.txt

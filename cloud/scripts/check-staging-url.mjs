@@ -1,0 +1,10 @@
+import postgres from "postgres";
+import { readFileSync } from "node:fs";
+const url = readFileSync("E:/dev/lenient-print-service/.staging-db-url.txt","utf8").trim();
+if (!url.startsWith("postgresql://")) throw new Error("bad staging url");
+const sql = postgres(url);
+const [r] = await sql`select 1 as ok`;
+console.log("staging DB reachable:", r.ok === 1);
+const orgs = await sql`select id, name, plan from public.organizations where id='db254109-1811-4ac1-b044-97b625678f6e'`;
+console.log("org:", orgs[0]?.name, "|", orgs[0]?.plan);
+await sql.end();
