@@ -1,0 +1,13 @@
+import postgres from "postgres";
+import { readFileSync } from "node:fs";
+const env = Object.fromEntries(readFileSync(".env","utf8").split(/\r?\n/).filter(l=>l&&!l.startsWith("#")&&l.includes("=")).map(l=>{const i=l.indexOf("=");return [l.slice(0,i).trim(),l.slice(i+1).trim()];}));
+const sql = postgres(env.DATABASE_URL_DIRECT || env.DATABASE_URL);
+const ns = await sql`select nspname from pg_namespace where nspname like 'neon%' or nspname='auth'`;
+console.log("namespaces:", ns.map(r=>r.nspname));
+const mem = await sql`select count(*)::int as n from public.organization_members`;
+console.log("organization_members rows:", mem[0].n);
+const con = await sql`select conname, conrelid::regclass as tbl from pg_constraint where conname like '%role%' and conrelid='public.organization_members'::regclass`;
+console.log("role constraints:", con);
+const fn = await sql`select proname, prosrc from pg_proc where proname='user_org_ids'`;
+console.log("user_org_ids present:", fn.length > 0);
+await sql.end();

@@ -9,6 +9,8 @@ import {
   listDevices,
   revokeDevice,
 } from "../lib/devices.js";
+import { createActivationCode, consumeActivationCode } from "../lib/pairingCodes.js";
+import { requireUser, requireRole } from "../lib/authUser.js";
 import { closeSocket } from "../ws/jobDispatcher.js";
 import { audit } from "../lib/audit.js";
 
@@ -127,6 +129,71 @@ export async function deviceRoutes(app: FastifyInstance) {
       });
 
       return { success: true };
+    }
+  );
+
+  // ---------------------------------------------------------------------
+  // Installer activation — dashboard creates a one-time code (session auth),
+  // the Windows installer consumes it (no auth) to get a device + JWT.
+  // ---------------------------------------------------------------------
+  app.post(
+    "/api/v1/devices/activation-codes",
+    { preHandler: [requireUser, requireRole("owner", "admin")] },
+    async (req: any, reply) => {
+      const { code, expires_at } = await createActivationCode(
+        req.auth.organizationId,
+        req.auth.userId
+      );
+      audit({
+        organizationId: req.auth.organizationId,
+        actorType: "user",
+        actorId: req.auth.userId,
+        action: "device.activation_code_created",
+      });
+      return reply.code(201).send({ code, expires_at });
+    }
+  );
+
+  app.post(
+    "/api/v1/devices/activate",
+    {
+      config: { rateLimit: { max: 10, timeWindow: "1 minute" } },
+      schema: {
+        body: {
+          type: "object",
+          required: ["code"],
+          properties: {
+            code: { type: "string", minLength: 4, maxLength: 32 },
+            name: { type: "string", maxLength: 100 },
+          },
+        },
+      },
+    },
+    async (req: any, reply) => {
+      const result = await consumeActivationCode(
+        req.body.code,
+        req.body.name || "Lenient Print (unnamed PC)",
+        signDeviceJwt
+      );
+      if (!result) {
+        return reply
+          .code(400)
+          .send({ error: "Invalid, expired, or already-used activation code" });
+      }
+      audit({
+        organizationId: result.organizationId,
+        actorType: "device",
+        actorId: result.device.id,
+        action: "device.activated",
+        targetType: "device",
+        targetId: result.device.id,
+      });
+      return reply.code(201).send({
+        device_id: result.device.id,
+        device_name: result.device.name,
+        device_jwt: result.jwt,
+        organization_id: result.organizationId,
+      });
     }
   );
 }

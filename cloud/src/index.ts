@@ -10,6 +10,10 @@ import { printerRoutes } from "./routes/printers.js";
 import { printJobRoutes } from "./routes/printJobs.js";
 import { usageRoutes } from "./routes/usage.js";
 import { openapiRoutes } from "./routes/openapi.js";
+import { authRoutes } from "./routes/auth.js";
+import { memberRoutes } from "./routes/members.js";
+import { sessionRoutes } from "./routes/sessions.js";
+import { dashboardRoutes } from "./routes/dashboard.js";
 import { registerDeviceSocket } from "./ws/deviceSocket.js";
 import { reapStuckJobs } from "./lib/printJobs.js";
 
@@ -62,6 +66,10 @@ await app.register(printerRoutes);
 await app.register(printJobRoutes);
 await app.register(usageRoutes);
 await app.register(openapiRoutes);
+await app.register(authRoutes);
+await app.register(memberRoutes);
+await app.register(sessionRoutes);
+await app.register(dashboardRoutes);
 await app.register(registerDeviceSocket);
 
 const port = Number(process.env.PORT) || 3000;

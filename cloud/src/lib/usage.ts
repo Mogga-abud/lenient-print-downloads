@@ -1,7 +1,10 @@
 // cloud/src/lib/usage.ts
 
 import { sql } from "./db.js";
+import { getPlanRow } from "./plans.js";
 
+// Fallback map — used only if the `plans` table has no row for the plan slug.
+// The source of truth is now public.plans (seeded by migration 0002).
 export const PLAN_LIMITS: Record<string, number> = {
   free: 100,
   starter: 5_000,
@@ -53,7 +56,17 @@ export async function checkPlanLimit(organizationId: string): Promise<{
   plan: string;
 }> {
   const plan = await getPlan(organizationId);
-  const limit = PLAN_LIMITS[plan] ?? PLAN_LIMITS.free;
+
+  // DB-driven limit (public.plans.monthly_limit) — falls back to the
+  // hardcoded map if the row is absent (e.g. pre-migration DB).
+  let limit: number;
+  try {
+    const row = await getPlanRow(plan);
+    limit = row?.monthly_limit ?? PLAN_LIMITS[plan] ?? PLAN_LIMITS.free;
+  } catch {
+    limit = PLAN_LIMITS[plan] ?? PLAN_LIMITS.free;
+  }
+
   const used = await getMonthlyUsage(organizationId);
   const allowed = limit < 0 || used < limit;
   return { allowed, used, limit, plan };
