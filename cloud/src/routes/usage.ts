@@ -1,15 +1,15 @@
 // cloud/src/routes/usage.ts
 
 import type { FastifyInstance } from "fastify";
-import { apiKeyAuth } from "../lib/auth.js";
+import { authEither, getOrgId } from "../lib/authEither.js";
 import { getMonthlyUsage, getDailyUsage, checkPlanLimit } from "../lib/usage.js";
 
 export async function usageRoutes(app: FastifyInstance) {
   app.get(
     "/api/v1/usage",
-    { preHandler: apiKeyAuth },
+    { preHandler: authEither },
     async (req: any) => {
-      const orgId = req.apiKey.organizationId;
+      const orgId = getOrgId(req);
       const info = await checkPlanLimit(orgId);
       const daily = await getDailyUsage(orgId, 30);
       return {
@@ -27,9 +27,9 @@ export async function usageRoutes(app: FastifyInstance) {
 
   app.get(
     "/api/v1/dashboard/summary",
-    { preHandler: apiKeyAuth },
+    { preHandler: authEither },
     async (req: any) => {
-      const orgId = req.apiKey.organizationId;
+      const orgId = getOrgId(req);
       const usage = await checkPlanLimit(orgId);
       return {
         organization_id: orgId,

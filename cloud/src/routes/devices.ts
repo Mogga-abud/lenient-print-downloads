@@ -2,6 +2,7 @@
 
 import type { FastifyInstance } from "fastify";
 import { apiKeyAuth } from "../lib/auth.js";
+import { authEither, requireWriteRole, getOrgId } from "../lib/authEither.js";
 import { signDeviceJwt } from "../lib/deviceAuth.js";
 import {
   createPairingToken,
@@ -15,6 +16,7 @@ import { closeSocket } from "../ws/jobDispatcher.js";
 import { audit } from "../lib/audit.js";
 
 export async function deviceRoutes(app: FastifyInstance) {
+  // ---- POS / API-client pairing (API-key auth) ----
   app.post(
     "/api/v1/devices/pair",
     {
@@ -98,17 +100,24 @@ export async function deviceRoutes(app: FastifyInstance) {
     }
   );
 
-  app.get("/api/v1/devices", { preHandler: apiKeyAuth }, async (req: any) => {
-    const rows = await listDevices(req.apiKey.organizationId);
-    return { devices: rows };
-  });
+  // ---- Dashboard / API — list devices (API key OR session) ----
+  app.get(
+    "/api/v1/devices",
+    { preHandler: authEither },
+    async (req: any) => {
+      const rows = await listDevices(getOrgId(req));
+      return { devices: rows };
+    }
+  );
 
+  // ---- Dashboard / API — revoke a device (API key OR session; session needs owner/admin) ----
   app.delete(
     "/api/v1/devices/:id",
-    { preHandler: apiKeyAuth },
+    { preHandler: [authEither, requireWriteRole("owner", "admin")] },
     async (req: any, reply) => {
       const { id } = req.params as { id: string };
-      const ok = await revokeDevice(id, req.apiKey.organizationId);
+      const orgId = getOrgId(req);
+      const ok = await revokeDevice(id, orgId);
       if (!ok) {
         return reply
           .code(404)
@@ -120,9 +129,9 @@ export async function deviceRoutes(app: FastifyInstance) {
       closeSocket(id, 4403, "Device revoked");
 
       audit({
-        organizationId: req.apiKey.organizationId,
-        actorType: "api_key",
-        actorId: req.apiKey.id,
+        organizationId: orgId,
+        actorType: req.apiKey ? "api_key" : "user",
+        actorId: req.apiKey?.id ?? req.auth?.userId ?? null,
         action: "device.revoked",
         targetType: "device",
         targetId: id,

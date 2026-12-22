@@ -3,6 +3,7 @@
 import Fastify from "fastify";
 import websocket from "@fastify/websocket";
 import rateLimit from "@fastify/rate-limit";
+import cors from "@fastify/cors";
 import { healthCheck, warmDatabase } from "./lib/db.js";
 import { apiKeyRoutes } from "./routes/apiKeys.js";
 import { deviceRoutes } from "./routes/devices.js";
@@ -38,6 +39,26 @@ const app = Fastify({
 });
 
 await app.register(websocket);
+
+// ---------------------------------------------------------------------------
+// CORS — the customer website/dashboard is served from lenientprint.com (and
+// localhost in dev) and calls this API cross-origin. Allowlist the known
+// origins; non-prod can be permissive for local testing.
+// ---------------------------------------------------------------------------
+const CORS_ORIGINS = (
+  process.env.CORS_ORIGINS ||
+  "https://lenientprint.com,https://www.lenientprint.com,http://localhost:3000,http://localhost:8081,http://127.0.0.1:5500,http://localhost:5173"
+)
+  .split(",")
+  .map((s) => s.trim())
+  .filter(Boolean);
+
+await app.register(cors, {
+  origin: isProd ? CORS_ORIGINS : true, // dev: reflect any origin
+  methods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Authorization", "Content-Type"],
+  credentials: true, // for the httpOnly refresh cookie (dashboard)
+});
 
 // Global rate limit — IP-keyed, coarse DoS protection.
 //

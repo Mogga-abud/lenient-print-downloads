@@ -1,7 +1,7 @@
 // cloud/src/routes/printJobs.ts
 
 import type { FastifyInstance } from "fastify";
-import { apiKeyAuth } from "../lib/auth.js";
+import { authEither, requireWriteRole, getOrgId } from "../lib/authEither.js";
 import { getPrinterById } from "../lib/printers.js";
 import { isDeviceOnline, dispatchJob } from "../ws/jobDispatcher.js";
 import {
@@ -18,7 +18,7 @@ export async function printJobRoutes(app: FastifyInstance) {
   app.post(
     "/api/v1/print-jobs",
     {
-      preHandler: apiKeyAuth,
+      preHandler: [authEither, requireWriteRole("owner", "admin", "operator")],
       bodyLimit: 262_144,
       schema: {
         body: {
@@ -36,24 +36,17 @@ export async function printJobRoutes(app: FastifyInstance) {
     },
     async (req: any, reply) => {
       const { printer_id, document_type, content, idempotency_key } = req.body as any;
+      const orgId = getOrgId(req);
+      const actorType = req.apiKey ? "api_key" : "user";
+      const actorId = req.apiKey?.id ?? req.auth?.userId ?? null;
 
       // ------------------------------------------------------------------
       // 1. Idempotency replay check (BEFORE the plan limit check).
-      //
-      //    If this key was already enqueued for this org, return the existing
-      //    job without running the limit check or incrementing usage — the
-      //    original submission already paid for it.
       // ------------------------------------------------------------------
       if (idempotency_key) {
-        const existing = await getJobByIdempotencyKey(
-          req.apiKey.organizationId,
-          idempotency_key
-        );
+        const existing = await getJobByIdempotencyKey(orgId, idempotency_key);
         if (existing) {
-          const existingPrinter = await getPrinterById(
-            existing.printer_id,
-            req.apiKey.organizationId
-          );
+          const existingPrinter = await getPrinterById(existing.printer_id, orgId);
           return reply.code(202).send({
             job_id: existing.id,
             status: existing.status,
@@ -67,15 +60,14 @@ export async function printJobRoutes(app: FastifyInstance) {
       }
 
       // ------------------------------------------------------------------
-      // 2. Plan limit check — runs for every fresh request, whether or not
-      //    an idempotency_key was provided.
+      // 2. Plan limit check
       // ------------------------------------------------------------------
-      const limitInfo = await checkPlanLimit(req.apiKey.organizationId);
+      const limitInfo = await checkPlanLimit(orgId);
       if (!limitInfo.allowed) {
         audit({
-          organizationId: req.apiKey.organizationId,
-          actorType: "api_key",
-          actorId: req.apiKey.id,
+          organizationId: orgId,
+          actorType,
+          actorId,
           action: "print_job.limit_exceeded",
           metadata: {
             plan: limitInfo.plan,
@@ -94,16 +86,16 @@ export async function printJobRoutes(app: FastifyInstance) {
       // ------------------------------------------------------------------
       // 3. Resolve printer
       // ------------------------------------------------------------------
-      const printer = await getPrinterById(printer_id, req.apiKey.organizationId);
+      const printer = await getPrinterById(printer_id, orgId);
       if (!printer) {
         return reply.code(404).send({ error: "Printer not found" });
       }
 
       // ------------------------------------------------------------------
-      // 4. Enqueue (enqueueJob is race-safe: ON CONFLICT DO NOTHING + re-select)
+      // 4. Enqueue (race-safe: ON CONFLICT DO NOTHING + re-select)
       // ------------------------------------------------------------------
       const { job, duplicate } = await enqueueJob(
-        req.apiKey.organizationId,
+        orgId,
         printer.device_id,
         printer_id,
         document_type,
@@ -117,11 +109,11 @@ export async function printJobRoutes(app: FastifyInstance) {
           ip: printer.ip,
           port: printer.port,
         });
-        await incrementUsage(req.apiKey.organizationId, 1);
+        await incrementUsage(orgId, 1);
         audit({
-          organizationId: req.apiKey.organizationId,
-          actorType: "api_key",
-          actorId: req.apiKey.id,
+          organizationId: orgId,
+          actorType,
+          actorId,
           action: "print_job.submitted",
           targetType: "print_job",
           targetId: job.id,
@@ -146,9 +138,9 @@ export async function printJobRoutes(app: FastifyInstance) {
 
   app.get(
     "/api/v1/print-jobs/:id",
-    { preHandler: apiKeyAuth },
+    { preHandler: authEither },
     async (req: any, reply) => {
-      const job = await getJobById(req.params.id, req.apiKey.organizationId);
+      const job = await getJobById(req.params.id, getOrgId(req));
       if (!job) return reply.code(404).send({ error: "Job not found" });
       return { job };
     }
@@ -156,10 +148,10 @@ export async function printJobRoutes(app: FastifyInstance) {
 
   app.get(
     "/api/v1/print-jobs",
-    { preHandler: apiKeyAuth },
+    { preHandler: authEither },
     async (req: any) => {
       const { status, limit, offset } = req.query as any;
-      const jobs = await listJobs(req.apiKey.organizationId, {
+      const jobs = await listJobs(getOrgId(req), {
         status,
         limit: limit ? Number(limit) : undefined,
         offset: offset ? Number(offset) : undefined,
@@ -171,20 +163,21 @@ export async function printJobRoutes(app: FastifyInstance) {
   app.post(
     "/api/v1/print-jobs/:id/cancel",
     {
-      preHandler: apiKeyAuth,
+      preHandler: [authEither, requireWriteRole("owner", "admin", "operator")],
       schema: {
         body: { type: "object", properties: {}, additionalProperties: true },
       },
     },
     async (req: any, reply) => {
-      const job = await cancelJob(req.params.id, req.apiKey.organizationId);
+      const orgId = getOrgId(req);
+      const job = await cancelJob(req.params.id, orgId);
       if (!job) {
         return reply.code(404).send({ error: "Job not found or not cancellable" });
       }
       audit({
-        organizationId: req.apiKey.organizationId,
-        actorType: "api_key",
-        actorId: req.apiKey.id,
+        organizationId: orgId,
+        actorType: req.apiKey ? "api_key" : "user",
+        actorId: req.apiKey?.id ?? req.auth?.userId ?? null,
         action: "print_job.cancelled",
         targetType: "print_job",
         targetId: req.params.id,

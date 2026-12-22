@@ -1,7 +1,7 @@
 // cloud/src/routes/printers.ts
 
 import type { FastifyInstance } from "fastify";
-import { apiKeyAuth } from "../lib/auth.js";
+import { authEither, requireWriteRole, getOrgId } from "../lib/authEither.js";
 import {
   createPrinter,
   listPrinters,
@@ -21,7 +21,7 @@ export async function printerRoutes(app: FastifyInstance) {
   app.post(
     "/api/v1/printers",
     {
-      preHandler: apiKeyAuth,
+      preHandler: [authEither, requireWriteRole("owner", "admin")],
       schema: {
         body: {
           type: "object",
@@ -46,13 +46,14 @@ export async function printerRoutes(app: FastifyInstance) {
     async (req: any, reply) => {
       const { device_id, name, ip, port, paper_width, stations, is_default } =
         req.body as any;
+      const orgId = getOrgId(req);
 
       // Ensure device belongs to this org
-      const device = await sqlDeviceCheck(device_id, req.apiKey.organizationId);
+      const device = await sqlDeviceCheck(device_id, orgId);
       if (!device) {
         return reply.code(404).send({ error: "Device not found" });
       }
-      const printer = await createPrinter(req.apiKey.organizationId, device_id, {
+      const printer = await createPrinter(orgId, device_id, {
         name,
         ip,
         port,
@@ -64,8 +65,12 @@ export async function printerRoutes(app: FastifyInstance) {
     }
   );
 
-  app.get("/api/v1/printers", { preHandler: apiKeyAuth }, async (req: any) => {
-    const rows = await listPrinters(req.apiKey.organizationId);
-    return { printers: rows };
-  });
+  app.get(
+    "/api/v1/printers",
+    { preHandler: authEither },
+    async (req: any) => {
+      const rows = await listPrinters(getOrgId(req));
+      return { printers: rows };
+    }
+  );
 }
