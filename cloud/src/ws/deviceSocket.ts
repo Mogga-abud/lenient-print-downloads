@@ -26,6 +26,18 @@ export async function registerDeviceSocket(app: FastifyInstance) {
         const token = (q.token as string) || tokenFromHeader;
         const payload = verifyDeviceJwt(token);
         if (!payload) {
+          // Audit every failed device-auth attempt. The WS preValidation is the
+          // only live device-auth path (deviceJwtAuth middleware is unused), so
+          // auth.device_failed must be emitted here.
+          void audit({
+            organizationId: null,
+            actorType: "system",
+            action: "auth.device_failed",
+            metadata: {
+              reason: token ? "invalid_or_expired" : "missing_token",
+              path: req.url,
+            },
+          });
           return reply.code(401).send({ error: "Invalid or missing device JWT" });
         }
         (req as any).device = { id: payload.sub, organizationId: payload.org };
